@@ -180,7 +180,7 @@ body.docked .main{padding-bottom:90px}
 canvas.lane{display:block}
 svg.rangecol{display:block;width:100%;height:100%}
 
-/* ---------------------------------------------------------------- Ear & Pitch */
+/* ---------------------------------------------------------------- Ear (shared bits: the mode strip, the rungs) */
 .ear-modes{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 12px;margin:-4px 0 4px}
 .ear-modes button{flex:none;padding:9px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--rule);color:var(--ink2);font-size:15px;white-space:nowrap}
 .ear-modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -249,7 +249,7 @@ svg.rangecol{display:block;width:100%;height:100%}
 .ht-says:empty{display:none}
 .linkbtn{background:none;border:0;padding:4px 2px;color:var(--ink2);text-decoration:underline;font-size:14px;cursor:pointer}
 
-/* ---------------------------------------------------------------- Warm Up */
+/* ---------------------------------------------------------------- Grow */
 .warm-tabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 12px;margin:-4px 0 4px}
 .warm-tabs button{flex:none;padding:9px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--rule);color:var(--ink2);font-size:15px;white-space:nowrap}
 .warm-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -350,35 +350,63 @@ body.hf-on #tabs,body.hf-on #dock{display:none}
 @media (prefers-reduced-motion:reduce){.anim *{animation:none!important}.anim animateMotion{display:none}}
 @media (max-width:700px){.ss-name{font-size:34px}.sess-screen.hf .ss-name{font-size:40px}}
 
-/* ---------------------------------------------------------------- Today */
-.today{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1100px;margin:0 auto}
-.today-hero{display:flex;flex-direction:column;align-items:center;gap:12px}
+/* ---------------------------------------------------------------- Grow: the session in the player, the others folded */
+.sess-hero{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:560px;margin:0 auto 14px;text-align:center}
 .today-begin{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--ink);padding:4px}
+.today-begin .bring{width:min(200px,40vw)}
+@media (max-width:700px){ .today-begin .bring{width:120px} .tb-word{font-size:28px} .sess-hero{gap:6px} .today-hf{min-height:46px} }
 .tb-word{font:400 32px/1.1 var(--display)}
 .tb-sub{color:var(--ink2);font-size:15px}
 .bring.idle .bring-c{animation:a-breathe 8s ease-in-out infinite}
+.sess-blurb{margin:0;color:var(--ink2);font-size:15px}
 .today-hf{min-height:52px;font-size:17px;padding:10px 24px}
-.today-plans{justify-content:center}
-.ladder5{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:l}
-.ladder5 li{counter-increment:l;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;padding:8px 0;border-top:1px solid var(--rule)}
-.ladder5 li:first-child{border-top:0}
-.ladder5 li::before{content:counter(l);grid-row:span 2;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--rose);color:var(--rose);display:grid;place-items:center;font-size:13px;font-weight:600}
-.ladder5 li.done::before{content:"✓";background:var(--sage);border-color:var(--sage);color:var(--onacc)}
-.ladder5 b{font-weight:600}
-.ladder5 span{font-size:13px;color:var(--ink2)}
-.today-range p{margin:6px 0 10px;font-size:14px;color:var(--ink2)}
-.tr-col{height:260px;display:flex;justify-content:center}
-.tr-col svg{height:100%;width:auto}
-.today-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
-.today-card{text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:6px}
-.today-card p{margin:0;font-size:14px;color:var(--ink2)}
-@media (min-width:900px){
-  .today{grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,280px);align-items:start}
-  .today-range{grid-column:1;grid-row:1 / span 2}
-  .today-hero{grid-column:2;grid-row:1}
-  .today-ladder{grid-column:2;grid-row:2}
-  .today-cards{grid-column:3;grid-row:1 / span 2;grid-template-columns:minmax(0,1fr)}
-}
+.sess-what{width:100%;text-align:left}
+.sess-what summary,details.sess summary{cursor:pointer;list-style:none}
+.sess-what summary::-webkit-details-marker,details.sess summary::-webkit-details-marker{display:none}
+.sess-what summary{color:var(--ink2);font-size:15px;text-align:center;padding:6px 0}
+.sess-what summary::after,details.sess .sess-min::after{content:" ▾";color:var(--mute)}
+.sess-what[open] summary::after,details.sess[open] .sess-min::after{content:" ▴"}
+.sess-what .sess-steps{margin-top:6px}
+details.sess:not([open]){gap:0}
+.sess-steps li.done{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--sage)}
+.need-range{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.need-range p{margin:0;color:var(--ink2);font-size:14px;flex:1;min-width:14em}
+.mirror-sec{margin-top:20px}
+.sec-h{font:400 26px/1.1 var(--display);margin:0 0 6px}
+
+/* ---------------------------------------------------------------- Profile */
+.me-sec{margin:0 auto 12px;max-width:720px;display:flex;flex-direction:column;gap:8px}
+.me-sec p{margin:0}
+.me-k2{margin-top:6px}
+#me-notes{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);resize:vertical}
+.me-genres{display:flex;flex-wrap:wrap;gap:8px}
+.me-genres .chip{font-size:14px;color:var(--ink)}
+.me-lane{height:220px;border-radius:12px;overflow:hidden;background:var(--glass)}
+.me-sofar{font-size:15px;color:var(--ink)}
+.me-meter{height:12px;border-radius:999px;background:var(--glass);border:1px solid var(--rule);overflow:hidden}
+.me-meter i{display:block;height:100%;width:0;background:var(--sage);transition:width .08s linear}
+.me-heard{min-height:1.3em;font-size:15px}
+.me-rec{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}
+
+/* ---------------------------------------------------------------- Ear: a round of calls */
+.er-stage{display:flex;flex-direction:column;gap:10px;max-width:900px;margin:0 auto 12px}
+.er-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.er-say{font:400 40px/1.05 var(--display)}
+.er-sub{color:var(--ink2);font-size:15px;min-height:1.3em}
+.er-dots{display:flex;gap:6px;padding-top:8px}
+.er-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--rule)}
+.er-dots i.now{border-color:var(--rose);box-shadow:0 0 0 3px color-mix(in srgb,var(--rose) 25%,transparent)}
+.er-dots i.hit{background:var(--ok);border-color:var(--ok)}
+.er-dots i.miss{background:var(--warn);border-color:var(--warn);opacity:.7}
+.er-lane{height:min(42vh,320px);border-radius:12px;overflow:hidden}
+.er-result{margin:0;color:var(--ink2);font-size:14px}
+.er-result:empty{display:none}
+.er-tools{max-width:900px;margin:0 auto 10px}
+.er-rungs{display:flex;flex-wrap:wrap;gap:6px;max-width:900px;margin:0 auto 10px}
+.er-rungs .rung{padding:6px 12px;gap:8px}
+.er-rungs .rung b{font-size:20px}
+.view > .guide{max-width:900px;margin:0 auto}
+@media (max-width:700px){ .er-say{font-size:32px} .er-lane{height:min(34vh,240px)} }
 
 /* ---------------------------------------------------------------- Sing Together */
 .tg-parts{gap:10px 14px}
@@ -645,13 +673,14 @@ const toast = msg => { const t = $('#toast'); t.textContent = msg; t.hidden = fa
 
 /* ---------------------------------------------------------------- pages and the router: #id or #id/arg */
 const PAGES = [];
-const PAGE_ORDER = ['today', 'warm', 'ear', 'together', 'songs'];      // the Course is tabled (26 Nov): p_stubs.js stays in the repo, out of the build
+const PAGE_ORDER = ['warm', 'ear', 'together', 'songs', 'me'];        // the Course is tabled (26 Nov): p_stubs.js stays in the repo, out of the build
+const TAB_ORDER = ['warm', 'ear', 'together', 'songs'];               // the profile (me) opens from the top bar, not a tab
 // the old book's addresses (bookmarks, the installed app's shortcuts) land on the place that took their content over
-const OLD_IDS = {cover: 'today', learn: 'today', warmups: 'warm', pitch: 'ear', harmony: 'together', extended: 'today', sketch: 'songs', index: 'today'};
+const OLD_IDS = {today: 'warm', cover: 'warm', learn: 'warm', warmups: 'warm', pitch: 'ear', harmony: 'together', extended: 'warm', sketch: 'songs', index: 'warm'};
 let current = null, currentArg, leaving = [];
 function page(id, def) { PAGES.push({id, ...def}); PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.id) - PAGE_ORDER.indexOf(b.id)); }
 const onLeave = fn => leaving.push(fn);          // a page registers what to stop (audio, mic) when you go elsewhere
-const findPage = id => PAGES.find(x => x.id === id) || PAGES.find(x => x.id === OLD_IDS[id]) || PAGES.find(x => x.id === 'today');
+const findPage = id => PAGES.find(x => x.id === id) || PAGES.find(x => x.id === OLD_IDS[id]) || PAGES.find(x => x.id === 'warm');
 function go(id, arg) {
   if (id == null) { id = current; arg = currentArg; }      // go() redraws where you are
   const p = findPage(id), same = p.id === current;
@@ -676,9 +705,9 @@ function go(id, arg) {
 // true while a place is drawn from the address (a load, a reload, a restored tab): no tap came with it, so nothing may start sound
 let fromAddress = false;
 function route() {
-  const [id, arg] = (location.hash || '#today').slice(1).split('/');
+  const [id, arg] = (location.hash || '#warm').slice(1).split('/');
   let a; try { a = arg ? decodeURIComponent(arg) : undefined; } catch (e) { a = undefined; }   // a broken %-escape keeps the place, drops the arg
-  fromAddress = true; try { go(id || 'today', a); } finally { fromAddress = false; }
+  fromAddress = true; try { go(id || 'warm', a); } finally { fromAddress = false; }
 }
 
 /* ---------------------------------------------------------------- theme: Dawn (the default) and Dusk */
@@ -726,12 +755,12 @@ function drawStreak() {
 /* ---------------------------------------------------------------- start */
 function start() {
   const tabs = $('#tabs');
-  PAGE_ORDER.map(id => PAGES.find(p => p.id === id)).filter(Boolean).forEach(p =>
+  TAB_ORDER.map(id => PAGES.find(p => p.id === id)).filter(Boolean).forEach(p =>
     tabs.append(h('button', {'data-id': p.id, on: {click: () => go(p.id)}}, h('span', {class: 'ti', html: ICON[p.icon] || ''}), h('span', {class: 'tl'}, p.name), h('span', {class: 'ts'}, p.short || p.name))));
-  $('#brand').addEventListener('click', () => go('today'));
+  $('#brand').addEventListener('click', () => go('warm'));
   $('#themebtn').addEventListener('click', () => theme());
   $('#voicebtn').innerHTML = ICON.voice; $('#searchbtn').innerHTML = ICON.search;
-  $('#voicebtn').addEventListener('click', () => openMyVoice());
+  $('#voicebtn').addEventListener('click', () => go('me'));
   $('#searchbtn').addEventListener('click', () => openGlossary());
   theme(store.get('theme', 'dawn'));
   drawStreak(); drawSinger();
@@ -1557,7 +1586,7 @@ function offer(f) {
 
 /* ---- sheets.js ---- */
 /* ================================================================ sheets: one panel at a time, risen from the bottom
-   The glossary (search over every concept), a concept on its own, and My Voice (range, recordings, days, voice care). */
+   The glossary (search over every concept) and a concept on its own. The singers live here; their profile page is p_me.js. */
 const CMAP = Object.fromEntries((D.concepts || []).map(c => [c.id, c]));
 const ALIASES_OF = {};
 for (const [phrase, id] of Object.entries(D.aliases || {})) (ALIASES_OF[id] = ALIASES_OF[id] || []).push(phrase.toLowerCase());
@@ -1638,35 +1667,6 @@ function drawSinger() { const e = $('#singer-name'); if (!e) return; const two =
   e.hidden = !two; e.textContent = two ? activeSinger().name : ''; }
 // the break to shade: the voice type's estimate for the saved range (an estimate, never a rule)
 function myBreak() { const r = savedRange(); if (!r || typeof voiceTypeFor !== 'function') return null; const vt = voiceTypeFor(r[0], r[1]); return vt && vt.passaggio ? vt.passaggio : null; }
-function openMyVoice() {
-  const r = savedRange();
-  const type = r && (typeof voiceTypeFor === 'function' ? voiceTypeFor(r[0], r[1]) : (D.ranges || []).find(t => t.loMidi <= (r[0] + r[1]) / 2 && (r[0] + r[1]) / 2 <= t.hiMidi));
-  const brk = myBreak();
-  const range = r ? h('div', {class: 'mv-range'},
-      typeof rangeColumn === 'function' ? h('div', {class: 'mv-col', html: rangeColumn({range: r, brk, lo: r[0] - 5, hi: r[1] + 5})}) : null,
-      h('div', {class: 'mv-words'}, h('div', {class: 'mv-big'}, `${midiLabel(r[0])} – ${midiLabel(r[1])}`),
-        type ? h('p', {}, `Closest to ${type.name.toLowerCase()}.`) : null,
-        brk ? h('p', {}, `Your break is around ${midiLabel(brk[0])} to ${midiLabel(brk[1])}.`) : null,
-        h('button', {class: 'btn ghost', on: {click: () => go('ear', 'range')}}, 'Find it again')))
-    : h('div', {class: 'mv-range'}, h('p', {}, 'Not found yet.'), h('button', {class: 'btn acc', on: {click: () => go('ear', 'range')}}, 'Find your range'));
-  const sung = new Set(sungDays()), n = streakCount([...sung], today()), dots = [];
-  for (let i = 13; i >= 0; i--) { const d = new Date(today() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - i); const s = isoDay(d);
-    dots.push(h('i', {class: sung.has(s) ? 'on' : '', title: s})); }
-  const all = singers(), me = activeSinger();
-  const rows = all.map(s => h('div', {class: 'mv-singer' + (s.id === me.id ? ' on' : '')},
-    h('input', {class: 'mv-name', value: s.name, 'aria-label': 'Name', maxlength: 24, on: {change: e => { renameSinger(s.id, e.target.value); openMyVoice(); }}}),
-    h('span', {class: 'mv-sr'}, s.range ? `${midiLabel(s.range[0])} – ${midiLabel(s.range[1])}` : 'no range yet'),
-    s.id === me.id ? (all.length > 1 ? h('span', {class: 'mv-now'}, 'singing now') : null)
-      : h('button', {class: 'btn small mv-me', on: {click: () => { setActiveSinger(s.id); openMyVoice(); }}}, 'This is me now'),
-    all.length > 1 ? h('button', {class: 'btn ghost small mv-rm', on: {click: () => { removeSinger(s.id); openMyVoice(); }}}, 'Remove') : null));
-  const who = h('section', {class: 'mv'}, h('div', {class: 'k'}, 'Singers'), ...rows,
-    all.length < 2 ? h('button', {class: 'btn ghost', id: 'mv-add', on: {click: () => { addSinger(''); openMyVoice(); }}}, 'Add a second singer') : null);
-  sheet('My Voice', who,
-    h('section', {class: 'mv'}, h('div', {class: 'k'}, all.length > 1 ? `${me.name}’s range` : 'Range'), range),
-    h('section', {class: 'mv'}, h('div', {class: 'k'}, 'Recordings'), h('p', {}, 'No recordings yet.')),
-    h('section', {class: 'mv'}, h('div', {class: 'k'}, 'Days'), h('p', {}, n ? `day ${n}` : 'No days sung yet.'), h('div', {class: 'mv-dots', 'aria-hidden': 'true'}, dots)),
-    h('section', {class: 'mv'}, h('div', {class: 'k'}, 'Voice care'), h('div', {class: 'mv-care'}, ...VOICE_CARE.map(id => h('button', {class: 'term', on: {click: () => openConcept(id)}}, CMAP[id].term)))));
-}
 
 /* ---- howto.js ---- */
 /* ================================================================ the How-to card: learning a warm-up from zero
@@ -1923,8 +1923,10 @@ function mirror(host) {
 }
 
 /* ---- p_ear.js ---- */
-/* ================================================================ Ear & Pitch: match a note, sing an interval, find your range, the solfège ladder
-   Find your range is the one that matters most: everything else in the book sets its keys from the range saved here. */
+/* ================================================================ Ear: call and answer on the playhead
+   Three games, each a round of ten calls run from the dock: the book plays the call, you sing the answer in the window it
+   draws on the lane, it plays the right note back, and the next call comes. Match a note · Sing an interval · Solfège ladder.
+   Calls are set from your range (profile); the range finder itself lives on the profile page (p_me.js) but its judge is here. */
 
 /* ---------------------------------------------------------------- the judges (pure, so the smoke test can prove them without a mic) */
 // held time on a target: grows while you are within 25 cents, falls back at half speed when you drift
@@ -1964,122 +1966,136 @@ function ladderHit(m, rungs) {
   return best;
 }
 
-/* ---------------------------------------------------------------- the place */
-const RANGE_MIN = 5;
-const EAR_MODES = [['match', 'Match a note'], ['interval', 'Sing an interval'], ['range', 'Find your range'], ['ladder', 'Solfège ladder'], ['free', 'Free']];
+
+/* ---------------------------------------------------------------- a round (pure: the calls, the timing, the score) */
+const RANGE_MIN = 5, ROUND_N = 10, HIT_SHARE = .35;
+const EAR_MODES = [['match', 'Match a note'], ['interval', 'Intervals'], ['ladder', 'Solfège']];
+const IV_SETS = [['steps', 'Steps', [1, 2, 3, 4]], ['common', 'Thirds to octave', [3, 4, 5, 7, 12]], ['all', 'All of them', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]];
 const EAR_GUIDE = {
-  match: 'Tap a key to choose the note. Play it, hear it inside, then sing it and hold it for two seconds.',
-  interval: 'Choose the interval. Play both notes, then sing the first and leap to the second.',
-  range: 'Sing a comfortable “ah” and hold it. Step down a note at a time until it turns breathy, then up until it thins. Only steady notes count.',
-  ladder: 'Tap a rung to hear it, then sing it; the rung lights while you are on it. Start with sol and mi, the two notes children sing first.',
-  free: 'Sing anything and watch the line. A smooth siren draws a smooth curve, a wobble is vibrato, and a sudden step is a break.',
+  match: 'Press play. The book sings a note; sing it back while the bar is lit. Then it sings it again so you hear how close you were.',
+  interval: 'Press play. The book sings the first note and names the leap; sing the second note while the bar is lit.',
+  ladder: 'Press play. The book sings do; sing the syllable it names while the bar is lit.',
 };
-const earMid = () => { const R = savedRange(); return R ? Math.round((R[0] + R[1]) / 2) : 60; };
-function earTarget() { const s = state('ear', {}); return s.target != null ? s.target : earMid(); }
-const centsWords = (m, tg) => { const c = Math.round((m - tg) * 100);
-  return Math.abs(c) <= 25 ? 'on it' : Math.abs(c) > 100 ? (c > 0 ? 'too high: come down' : 'too low: come up') : c < 0 ? `${-c} cents flat: lift it` : `${c} cents sharp: ease it`; };
+const IV_SAY = semis => { const x = IVN[semis]; return x ? x[1].toLowerCase() : `${semis} half steps`; };
+// ten calls set inside the range (lo + 1 … hi − 1), never the same answer twice running
+function earRound(mode, {range = null, ivs = [3, 4, 5, 7, 12], dir = 1, key = null, set = [4, 2], first = true, n = ROUND_N, rand = Math.random} = {}) {
+  const [lo, hi] = range || [52, 72], out = []; let prev = null;
+  const pickOf = a => a[Math.floor(rand() * a.length) % a.length];
+  const k = key || ladderKey(range), doM = ladderDo(range, k), rungs = [...MAJ, 12].map(s => doM + s), SOL = D.scales[0].solfege;
+  const span = hi - lo - 2;                                  // the notes a call may use: lo + 1 … hi − 1
+  for (let i = 0; i < n; i++) {
+    let c = null;
+    for (let tries = 0; tries < 12 && (!c || c.answer === prev); tries++) {
+      if (mode === 'interval') {
+        const fit = ivs.filter(x => x <= span), iv = pickOf(fit.length ? fit : [Math.min(...ivs)]), d = dir === 0 ? (rand() < .5 ? 1 : -1) : dir;
+        const room = Math.max(0, span - iv), low = lo + 1 + Math.floor(rand() * (room + 1));   // the lower of the two notes
+        const root = d > 0 ? low : low + iv, ans = root + d * iv;
+        c = {call: first ? [root, ans] : [root], answer: ans, say: `${d > 0 ? 'Up' : 'Down'} a ${IV_SAY(iv)}`, iv: d * iv}; }
+      else if (mode === 'ladder') { const pool = set.length > 1 ? set.filter(x => x !== 0) : set, r = pickOf(pool.length ? pool : set);
+        c = {call: first ? [doM, rungs[r]] : [doM], answer: rungs[r], say: SOL[r % 7], rung: r}; }
+      else { const m = lo + 1 + Math.floor(rand() * (span + 1)); c = {call: [m], answer: m, say: 'Sing it back'}; }
+    }
+    prev = c.answer; out.push(c);
+  }
+  return out;
+}
+// when each call sounds, when its answer window opens and shuts, when the right note comes back: in beats
+function roundTimes(calls) {
+  let at = 1; const t = calls.map(c => { const x = {call: at, open: at + c.call.length + 1}; x.shut = x.open + 4; x.back = x.shut + .25; at = x.back + 1.75; return x; });
+  return {t, len: at};
+}
+// how an answer went: the share of the window's frames within 50 cents of the target's pitch class (any octave)
+function answerScore(frames, target) {
+  if (!frames.length) return {share: 0, hit: false};
+  const near = frames.filter(m => m != null && Math.abs((((m - target) % 12) + 18) % 12 - 6) <= .5).length / frames.length;
+  return {share: near, hit: near >= HIT_SHARE};
+}
 
-page('ear', {name: 'Ear & Pitch', short: 'Ear', icon: 'ear', draw(v, arg) {
-  const st = state('ear', {mode: 'match', target: null, iv: 7, dir: 1, root: null, key: null, set: 'so-mi'});
+/* ---------------------------------------------------------------- the place */
+page('ear', {name: 'Ear', short: 'Ear', icon: 'ear', draw(v, arg) {
+  const st = state('ear', {mode: 'match', ivset: 'common', dir: 1, key: null, set: 'so-mi', first: true});
   if (arg && EAR_MODES.some(m => m[0] === arg)) st.mode = arg;
+  if (!EAR_MODES.some(m => m[0] === st.mode)) st.mode = 'match';
   const sv = () => keep('ear', st); sv();
-  const R = savedRange(), brk = myBreak(), mid = earMid();
-  const root = () => st.root != null ? st.root : (R ? R[0] + 4 : 55);
-  const target = () => st.mode === 'match' ? (st.target != null ? st.target : mid) : st.mode === 'interval' ? root() + st.dir * IVN[st.iv][0] : null;
-  const key = st.key || ladderKey(R), doM = ladderDo(R, key), rungs = [...MAJ, 12].map(s => doM + s), SOL = D.scales[0].solfege;
-  const set = (LADDER_SETS.find(s => s[0] === st.set) || LADDER_SETS[0])[2];
+  const R = savedRange(), brk = myBreak(), name = EAR_MODES.find(m => m[0] === st.mode)[1];
+  const key = st.key || ladderKey(R), set = (LADDER_SETS.find(s => s[0] === st.set) || LADDER_SETS[0])[2];
+  const ivs = (IV_SETS.find(s => s[0] === st.ivset) || IV_SETS[1])[2];
 
-  v.append(h('h1', {class: 'ph'}, 'Ear & Pitch'),
-    h('div', {class: 'ear-modes', role: 'group', 'aria-label': 'Tools'}, EAR_MODES.map(([id, label]) =>
+  v.append(h('h1', {class: 'ph'}, 'Ear'),
+    h('div', {class: 'ear-modes', role: 'group', 'aria-label': 'Games'}, EAR_MODES.map(([id, label]) =>
       h('button', {'data-mode': id, 'aria-pressed': id === st.mode ? 'true' : 'false', on: {click: () => go('ear', id)}}, label))));
 
-  // the stage: the lane, or for the ladder the ladder itself
-  const stage = h('div', {class: 'card ear-stage' + (st.mode === 'ladder' ? ' ladder-stage' : '')});
-  let L = null; const rungBtns = [];
-  if (st.mode === 'ladder') {
-    const lad = h('div', {class: 'ladder', role: 'group', 'aria-label': 'solfège ladder'});
-    for (let i = rungs.length - 1; i >= 0; i--) { const m = rungs[i], b = h('button', {class: 'rung' + (set.includes(i) ? '' : ' dim'), on: {click: () => hearNote(m, 1)}},
-      h('b', {}, SOL[i % 7]), h('span', {}, D.keyScales[key][i % 7])); rungBtns[i] = b; lad.append(b); }
-    stage.append(lad);
-  }
+  // the stage: what to sing, the ten dots, the lane
+  const say = h('div', {class: 'er-say', id: 'ear-say'}, 'Press play'), sub = h('div', {class: 'er-sub', id: 'ear-sub', 'aria-live': 'polite'}, `${ROUND_N} calls, then your score`);
+  const dots = h('div', {class: 'er-dots', 'aria-hidden': 'true'}, Array.from({length: ROUND_N}, () => h('i', {})));
+  const laneBox = h('div', {class: 'er-lane'}), msg = h('p', {class: 'ro-msg', id: 'ear-msg'});
+  const best = store.get('ear.best', {}) || {};
+  const result = h('p', {class: 'er-result', id: 'ear-result'}, best[st.mode] != null ? `Best round: ${best[st.mode]} of ${ROUND_N}.` : '');
+  v.append(h('div', {class: 'card er-stage'}, h('div', {class: 'er-top'}, h('div', {}, say, sub), dots), laneBox, msg, result));
 
-  // the readout
-  const noteEl = h('div', {class: 'ro-note'}, '–'), centsEl = h('div', {class: 'ro-cents'}, ''), heldEl = h('div', {class: 'ro-held', id: 'ear-held'}), msg = h('p', {class: 'ro-msg', id: 'ear-msg'});
-  const listen = h('button', {class: 'btn acc', id: 'ear-listen'}, 'Listen');
-  const play = h('button', {class: 'btn ghost', id: 'ear-play', on: {click: () => { const tg = target();
-    if (st.mode === 'interval') hearPair(root(), tg); else if (tg != null) hearNote(tg, 1.4); else if (st.mode === 'ladder') hearNote(rungs[set[0]], 1); }}},
-    st.mode === 'interval' ? 'Play both' : 'Play the note');
-  const fine = h('button', {class: 'btn ghost', id: 'ear-fine', on: {click: () => { heldEl.textContent = 'Matched. You called it.'; }}}, 'That was fine');
-  const controls = h('div', {class: 'row'}, listen, st.mode !== 'free' && st.mode !== 'range' ? play : null, st.mode === 'match' || st.mode === 'interval' ? fine : null);
+  // the choices for this game
+  const redo = (k, x) => { st[k] = x; sv(); go('ear', st.mode); };
+  const tools = h('div', {class: 'toolbar er-tools'});
+  if (st.mode === 'interval') tools.append(seg('Leaps', IV_SETS.map(s => [s[0], s[1]]), st.ivset, x => redo('ivset', x)),
+    seg('Direction', [[1, 'Up'], [-1, 'Down'], [0, 'Both']], st.dir, x => redo('dir', +x)));
+  if (st.mode === 'ladder') tools.append(pick('Key', KEYS.map(k => [k, k + ' major']), key, k => redo('key', k)),
+    pick('Rungs', LADDER_SETS.map(s => [s[0], s[1]]), st.set, x => redo('set', x)));
+  if (st.mode !== 'match') tools.append(seg('The call', [['1', 'Hear it first'], ['0', 'Find it']], st.first ? '1' : '0', x => redo('first', x === '1')));
+  if (tools.childNodes.length) v.append(tools);
+  if (st.mode === 'ladder') { const doM = ladderDo(R, key), SOL = D.scales[0].solfege;
+    v.append(h('div', {class: 'er-rungs', role: 'group', 'aria-label': 'tap a rung to hear it'}, [...MAJ, 12].map((s, i) =>
+      h('button', {class: 'rung' + (set.includes(i) ? '' : ' dim'), on: {click: () => hearNote(doM + s, 1)}}, h('b', {}, SOL[i % 7]), h('span', {}, D.keyScales[key][i % 7]))))); }
+  v.append(h('p', {class: 'guide'}, EAR_GUIDE[st.mode]));
+  if (!R) v.append(needRange('The calls are set from your range.'));
 
-  // the side: what this tool needs to choose with
-  const side = h('div', {class: 'ear-side'}, h('div', {class: 'card readout'}, noteEl, centsEl, heldEl, controls, msg));
-  const finder = rangeFinder(), judge = holdJudge();
-  if (st.mode === 'match' || st.mode === 'interval') {
-    if (st.mode === 'interval') side.append(h('div', {class: 'toolbar'},
-      pick('Interval', D.intervals.slice(1).map(x => [x[0], `${x[1]} (${x[2]})`]), st.iv, x => { st.iv = +x; sv(); go('ear', 'interval'); }),
-      seg('Direction', [[1, 'Up'], [-1, 'Down']], st.dir, x => { st.dir = +x; sv(); go('ear', 'interval'); })),
-      h('p', {class: 'cue'}, `Cue: ${IVN[st.iv][st.dir > 0 ? 3 : 4]}`));
-    side.append(h('div', {class: 'kbwrap'}, keyboard((R ? R[0] : 48) - 2, (R ? R[1] : 72) + 2, {lit: [target(), st.mode === 'interval' ? root() : null].filter(x => x != null), you: R,
-      on: m => { if (st.mode === 'match') st.target = m; else st.root = m; sv(); hearNote(m); go('ear', st.mode); }})));
-  }
-  const rangeBox = h('div', {class: 'ear-range'});
-  const drawRange = (lo, hi) => { const r = lo != null ? [lo, hi] : R, vt = r && voiceTypeFor(r[0], r[1]);
-    rangeBox.innerHTML = rangeColumn({range: r, brk: vt ? vt.passaggio : null});
-    rangeBox.append(h('p', {}, r ? `${lo != null ? 'So far' : 'Saved'}: ${midiName(r[0])} to ${midiName(r[1])}, ${r[1] - r[0]} half steps${vt ? `, closest to ${vt.name.toLowerCase()}` : ''}.` : 'Nothing found yet.')); };
-  if (st.mode === 'range') { drawRange(null, null); side.append(rangeBox, h('div', {class: 'row'},
-    h('button', {class: 'btn', id: 'ear-save', on: {click: () => {
-      // a range is at least five half steps: one held note (or two close ones) would set every key in the book from nothing
-      if (finder.lo == null || finder.hi - finder.lo < RANGE_MIN) { toast('Sing a lower note and a higher one first, each held steady.'); return; }
-      saveRange([finder.lo, finder.hi]); const vt = voiceTypeFor(finder.lo, finder.hi);
-      toast(`Saved${singers().length > 1 ? ` for ${activeSinger().name}` : ''}: ${midiName(finder.lo)} to ${midiName(finder.hi)}.` + (vt && vt.passaggio ? ` Your break is around ${midiName(vt.passaggio[0])} to ${midiName(vt.passaggio[1])}.` : '')); go('ear', 'range'); }}}, 'Save as my range'),
-    h('button', {class: 'btn ghost', id: 'ear-skip', on: {click: () => { saveRange([52, 72]); toast('Saved a middle range, E3 to C5. Find your own when you can.'); go('ear', 'range'); }}}, 'Skip: use a middle range'))); }
-  if (st.mode === 'ladder') side.append(h('div', {class: 'toolbar'},
-    pick('Key', KEYS.map(k => [k, k + ' major']), key, k => { st.key = k; sv(); go('ear', 'ladder'); }),
-    pick('Rungs', LADDER_SETS.map(s => [s[0], s[1]]), st.set, x => { st.set = x; sv(); go('ear', 'ladder'); })));
-  // on Free, what the detectors hear, in numbers: the thresholds are first estimates, tuned by singing at this
-  const techEl = st.mode === 'free' ? h('p', {class: 'ro-tech', id: 'ear-tech'}, '') : null;
-  if (techEl) side.append(techEl);
-  side.append(h('p', {class: 'guide'}, EAR_GUIDE[st.mode]));
-  v.append(h('div', {class: 'ear' + (st.mode === 'ladder' ? ' with-ladder' : '')}, stage, side));
+  const span = R || [52, 72], L = lane(laneBox, {lo: span[0] - 3, hi: span[1] + 3, brk}); onLeave(() => L.destroy());
+  let un = null; onLeave(() => { if (un) un(); });
 
-  // the lane goes in once the stage is in the page, so it can measure itself
-  if (st.mode !== 'ladder') {
-    const tg = target(), both = st.mode === 'interval' ? [root(), tg] : [tg];
-    const win = st.mode === 'range' ? [40, 84] : st.mode === 'free' ? (R ? [R[0] - 3, R[1] + 3] : [45, 77]) : [Math.min(...both) - 6, Math.max(...both) + 6];
-    L = lane(stage, {lo: win[0], hi: win[1], brk}); onLeave(() => L.destroy());
-    if (tg != null) L.setTargets([{m: tg, at: -1e4, dur: 1e9}]);
-  }
-
-  // listening
-  let last = performance.now();
-  const onFrame = fr => {
-    const now = performance.now(), dt = Math.min(.2, (now - last) / 1000); last = now;
-    if (L) L.push(fr.midi);
-    if (techEl) techEl.textContent = `hears: ${fr.tech} · high/low ${fr.hf != null ? fr.hf.toFixed(2) : '–'} · flutter ${fr.mod && fr.mod.hz ? fr.mod.hz.toFixed(1) + ' Hz, ' + fr.mod.depth.toFixed(2) : '–'}`;
-    if (fr.midi == null) { finder.feed(null); judge.feed(null, target(), dt); rungBtns.forEach(b => b && b.classList.remove('lit')); return; }
-    const m = fr.midi, tg = target(); noteEl.textContent = midiName(Math.round(m));
-    if (tg != null) { const r = judge.feed(m, tg, dt); centsEl.textContent = centsWords(m, tg);
-      if (r.done) heldEl.textContent = 'Matched. Held two seconds.';
-      else if (!/^Matched/.test(heldEl.textContent)) heldEl.textContent = r.near ? `On ${midiName(tg)} · ${r.held.toFixed(1)} s` : ''; }
-    else if (st.mode === 'range') { const g = finder.feed(m); if (g) drawRange(g.lo, g.hi); centsEl.textContent = ''; }
-    else if (st.mode === 'ladder') { const i = ladderHit(m, rungs); rungBtns.forEach((b, j) => b && b.classList.toggle('lit', j === i)); centsEl.textContent = i >= 0 ? SOL[i % 7] : ''; }
-    else centsEl.textContent = `${Math.round((m - Math.round(m)) * 100)} cents`;
-  };
-  listen.addEventListener('click', async () => {
-    if (Mic.ok) { Mic.stop(); listen.textContent = 'Listen'; return; }
-    msg.textContent = ''; const ok = await Mic.open();
-    if (!ok) { msg.textContent = micMessage(Mic.state); return; }
-    listen.textContent = 'Stop'; last = performance.now(); Mic.onFrame(onFrame);
-  });
-  if (Mic.ok) { listen.textContent = 'Stop'; Mic.onFrame(onFrame); }   // a choice redrew the place while the mic stayed open
+  // play: open the mic (inside the tap), lay the round on the lane and the sequencer, grade each window as it shuts
+  offer({label: `${name} · ${ROUND_N} calls`, play: async (bpm, onStop) => {
+    msg.textContent = ''; result.textContent = '';
+    if (!(Mic.ok || await Mic.open())) { msg.textContent = micMessage(Mic.state); onStop(); return; }
+    if (!document.contains(laneBox)) { onStop(); return; }
+    const calls = earRound(st.mode, {range: R, ivs, dir: st.dir, key, set, first: st.first}), {t, len} = roundTimes(calls), b = 60 / bpm;
+    const frames = calls.map(() => []), marks = [...dots.children]; let hits = 0, graded = 0;
+    marks.forEach(d => d.className = '');
+    L.setTargets(calls.flatMap((c, i) => [...c.call.map((m, j) => ({m, at: (t[i].call + j) * b, dur: b * .9, other: true})),
+      {m: c.answer, at: t[i].open * b, dur: 4 * b}]), .08);
+    window.__round = {calls, t, b, t0: performance.now() + 80};          // for the smoke test's singer
+    if (un) un();
+    un = Mic.onFrame(fr => { L.push(fr.midi); const now = L.now();
+      const i = t.findIndex(x => now >= x.open * b && now < x.shut * b); if (i >= 0) frames[i].push(fr.midi); });
+    const ev = [];
+    calls.forEach((c, i) => {
+      ev.push({at: t[i].call * b, ui: () => { marks.forEach((d, j) => d.classList.toggle('now', j === i)); say.textContent = c.say; sub.textContent = `Call ${i + 1} of ${ROUND_N} · listen`; }});
+      c.call.forEach((m, j) => ev.push({at: (t[i].call + j) * b, fn: tt => sing(m, tt, b * .9)}));
+      ev.push({at: (t[i].open - 1) * b, fn: tt => click(tt, false)});
+      ev.push({at: t[i].open * b, fn: tt => click(tt, true), ui: () => { sub.textContent = 'Your turn: sing'; }});
+      ev.push({at: t[i].back * b, fn: tt => sing(c.answer, tt, b * 1.2, {gain: .2}), ui: () => {
+        const r = answerScore(frames[i], c.answer); graded++; if (r.hit) hits++;
+        marks[i].className = r.hit ? 'hit' : 'miss'; sub.textContent = r.hit ? `On it: ${midiName(c.answer)}` : `It was ${midiName(c.answer)}`; }});
+    });
+    ev.push({at: len * b, ui: () => {}});
+    const finish = () => { if (un) { un(); un = null; }
+      if (!document.contains(result)) return;
+      marks.forEach(d => d.classList.remove('now'));
+      if (graded === ROUND_N) { markDay(); const bb = store.get('ear.best', {}) || {}, was = bb[st.mode];
+        if (was == null || hits > was) { bb[st.mode] = hits; store.set('ear.best', bb); }
+        say.textContent = `${hits} of ${ROUND_N}`; sub.textContent = hits >= 8 ? 'A strong round. Press play for another.' : 'Press play for another round.';
+        result.textContent = `Best round: ${Math.max(hits, was || 0)} of ${ROUND_N}.`; }
+      else { say.textContent = 'Stopped'; sub.textContent = `${hits} of ${graded} so far`; }
+      onStop(); };
+    Seq.run(ev, 0, finish);
+  }});
 }});
 
 /* ---- p_warm.js ---- */
-/* ================================================================ Warm Up: the vocalises by goal, breath work, the guided sessions, the Mirror
-   Every vocalise opens on its How-to card beside the pitch lane, starting from the saved range. The grit set (Distortion)
-   lives on the Course's Advanced shelf, not here. */
-const WARM_TABS = [['vocalises', 'Vocalises'], ['breath', 'Breath'], ['sessions', 'Sessions'], ['mirror', 'The Mirror']];
+/* ================================================================ Grow: the sessions (home), the vocalises by goal, breath work with the Mirror
+   Opens on Sessions with Daily in the dock: play runs it right here (#warm/session:<plan>, #warm/handsfree). Every vocalise
+   opens on its How-to card beside the pitch lane, starting from the saved range. The grit set (Distortion) is not here. */
+const WARM_TABS = [['sessions', 'Sessions'], ['vocalises', 'Vocalises'], ['breath', 'Breath']];
+let warmLast = null;                                  // the tab drawn last, so a redraw of Breath can keep the Mirror's mic
+ICON.headphones = svgI('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>');
 const WARM_CATS = ['Warm-up', 'Tone', 'Range', 'Agility', 'Ear', 'Cool-down'];
 const MID_RANGE = [52, 72];
 
@@ -2118,16 +2134,27 @@ function runBreath(br, ring, onDone = () => {}) {
 }
 
 /* ---------------------------------------------------------------- the place */
-page('warm', {name: 'Warm Up', short: 'Warm Up', icon: 'warm', draw(v, arg) {
+page('warm', {name: 'Grow', short: 'Grow', icon: 'warm', draw(v, arg) {
+  if (arg === 'handsfree') { sessionScreen(v, 'daily', {handsfree: true, wait: fromAddress}); return; }
+  const run = typeof arg === 'string' && arg.startsWith('session:') ? arg.slice(8) : null;
   const ex = arg && EXMAP[arg] && EXMAP[arg].cat !== 'Distortion' ? EXMAP[arg] : null;
-  const tab = ex ? 'vocalises' : WARM_TABS.some(t => t[0] === arg) ? arg : 'vocalises';
-  v.append(h('h1', {class: 'ph'}, 'Warm Up'),
-    h('div', {class: 'warm-tabs', role: 'group', 'aria-label': 'Warm Up'}, WARM_TABS.map(([id, label]) =>
+  const tab = run ? 'sessions' : ex ? 'vocalises' : arg === 'mirror' ? 'breath' : WARM_TABS.some(t => t[0] === arg) ? arg : 'sessions';
+  v.append(h('h1', {class: 'ph'}, 'Grow'),
+    h('div', {class: 'warm-tabs', role: 'group', 'aria-label': 'Grow'}, WARM_TABS.map(([id, label]) =>
       h('button', {'data-tab': id, 'aria-pressed': id === tab ? 'true' : 'false', on: {click: () => go('warm', id)}}, label))));
+  const wasBreath = warmLast === 'breath'; warmLast = ex ? 'vocalises' : tab;
+  if (run) { sessionScreen(v, run, {wait: fromAddress}); return; }
   if (ex) return drawExercise(v, ex);
-  if (tab !== 'mirror' && Mic.ok) Mic.stop();         // these tabs have nothing listening: an open mic from the Mirror or a card goes
-  ({vocalises: drawVocalises, breath: drawBreath, sessions: drawSessions, mirror: drawMirror})[tab](v);
+  // nothing listens here but the Mirror: a mic left open by a card goes; a redraw of Breath with the Mirror running keeps it
+  if (Mic.ok && !(tab === 'breath' && wasBreath)) Mic.stop();
+  ({vocalises: drawVocalises, breath: drawBreath, sessions: drawSessions})[tab](v);
 }});
+
+// a place that needs your range and has none: say so, and send you to your profile to add it
+function needRange(what) {
+  return h('div', {class: 'card need-range'}, h('p', {}, `${what} No range saved yet, so a middle range stands in.`),
+    h('button', {class: 'btn acc small', on: {click: () => go('me', 'range')}}, 'Add your range'));
+}
 
 function drawVocalises(v) {
   v.append(h('p', {class: 'lede'}, 'Pick one to learn it: hear it done, read how, then try it with the microphone. Each one starts in your range.'));
@@ -2144,8 +2171,9 @@ function drawExercise(v, ex) {
   const main = h('div', {class: 'wx-main'},
     h('button', {class: 'linkbtn wx-back', on: {click: () => go('warm', 'vocalises')}}, '‹ All vocalises'),
     h('h2', {class: 'wx-name'}, ex.name),
-    h('p', {class: 'wx-sub'}, `${ex.cat} · on “${ex.syl}” · from ${midiName(start)}` + (climb ? `, climbing ${climb} half steps` : '') + (R ? '' : ' (a middle range: find yours in Ear & Pitch)')),
-    fig, laneBox, h('p', {class: 'wx-hint'}, 'Press play below: the book sings it and climbs. Press Listen on the card to see your own line.'));
+    h('p', {class: 'wx-sub'}, `${ex.cat} · on “${ex.syl}” · from ${midiName(start)}` + (climb ? `, climbing ${climb} half steps` : '')),
+    fig, laneBox, h('p', {class: 'wx-hint'}, 'Press play below: the book sings it and climbs. Press Listen on the card to see your own line.'),
+    R ? null : needRange('Each exercise starts from your range.'));
   let L = null;
   const card = howTo(ex.id, {start, onFrame: fr => L && L.push(fr.midi)});
   v.append(h('div', {class: 'warm-ex'}, main, h('div', {class: 'card wx-card'}, card)));
@@ -2170,15 +2198,29 @@ function drawBreath(v) {
       on: {click: () => { st.id = b.id; keep('warmbr', st); go('warm', 'breath'); }}}, b.name))),
       ring.el, h('p', {class: 'br-phases'}, br.phases.map(p => `${p[0]} ${p[1]} s`).join(' · ') + ` · ${br.rounds} rounds`), h('div', {class: 'row br-go'}, btn)),
     h('div', {class: 'card'}, howTo(br.id))));
+  drawMirror(v);
 }
 
+// the sessions: the one in the dock sits open at the top (Daily until you pick another), the rest folded until you open them
 function drawSessions(v) {
-  v.append(h('p', {class: 'lede'}, 'A session runs the steps for you with a clock and moves you on. Daily is the one to do every day.'),
-    h('div', {class: 'sess-list'}, D.sessions.map(p => h('section', {class: 'card sess', 'data-id': p.id},
-      h('div', {class: 'sess-head'}, h('h2', {}, p.name), h('span', {class: 'sess-min'}, `${Math.floor(p.total / 60)} min`)),
-      h('p', {}, p.blurb),
-      h('ol', {class: 'sess-steps'}, p.steps.map(s => h('li', {}, (D.coach[s.id] || {}).cue || s.id, h('i', {}, fmtSec(s.secs))))),
-      h('button', {class: 'btn acc sess-start', on: {click: () => go('today', 'session:' + p.id)}}, 'Start')))));
+  const st = state('warmsess', {id: 'daily'}), cur = PLAN_OF(st.id), done = doneToday();
+  const mins = p => `${Math.floor(p.total / 60)} min`;
+  const steps = p => h('ol', {class: 'sess-steps'}, p.steps.map(s => h('li', {class: done[s.id] ? 'done' : ''}, (D.coach[s.id] || {}).cue || s.id, h('i', {}, fmtSec(s.secs)))));
+  const choose = id => { st.id = id; keep('warmsess', st); go('warm', 'sessions'); };
+  const ring = breathRing(); ring.el.classList.add('idle'); ring.count.textContent = ''; ring.label.textContent = '';
+  const hero = h('section', {class: 'card sess-hero', 'data-id': cur.id},
+    h('button', {class: 'today-begin', id: 'sess-begin', on: {click: () => go('warm', 'session:' + cur.id)}}, ring.el,
+      h('span', {class: 'tb-word'}, cur.name), h('span', {class: 'tb-sub'}, `${mins(cur)} · tap to begin`)),
+    h('p', {class: 'sess-blurb'}, cur.blurb),
+    cur.id === 'daily' ? h('button', {class: 'btn ghost today-hf', id: 'sess-hf', on: {click: () => go('warm', 'handsfree')}}, h('span', {html: ICON.headphones}), 'Hands-free') : null,
+    h('details', {class: 'sess-what'}, h('summary', {}, `What is in it · ${cur.steps.length} steps`), steps(cur)));
+  const rest = D.sessions.filter(p => p.id !== cur.id).map(p => h('details', {class: 'card sess', 'data-id': p.id},
+    h('summary', {class: 'sess-head'}, h('h2', {}, p.name), h('span', {class: 'sess-min'}, mins(p))),
+    h('p', {}, p.blurb), steps(p),
+    h('div', {class: 'row'}, h('button', {class: 'btn acc sess-start', on: {click: () => go('warm', 'session:' + p.id)}}, 'Start'),
+      h('button', {class: 'btn ghost sess-pick', on: {click: () => choose(p.id)}}, 'Put it in the player'))));
+  v.append(hero, h('div', {class: 'sess-list'}, rest));
+  offer({label: `${cur.name} · ${mins(cur)}`, play: () => go('warm', 'session:' + cur.id)});
 }
 
 function drawMirror(v) {
@@ -2189,9 +2231,10 @@ function drawMirror(v) {
     msg.textContent = ''; if (!(Mic.ok || await Mic.open())) { msg.textContent = micMessage(Mic.state); return; }
     M_ = mirror(host); btn.textContent = 'Stop'; }}}, 'Listen');
   onLeave(() => { if (M_) M_.destroy(); });
-  v.append(h('p', {class: 'lede'}, 'Your voice as a picture: each bright line is a harmonic of the note you sing. A hum shows few, an open “ah” many, a lip trill a striped band. Sing a vowel chain and watch the pattern change while the note stays still.'),
-    h('div', {class: 'row'}, btn), msg, host);
-  if (Mic.ok) { M_ = mirror(host); btn.textContent = 'Stop'; }   // a redraw of the Mirror with the mic still open keeps showing it
+  v.append(h('section', {class: 'mirror-sec'}, h('h2', {class: 'sec-h'}, 'The Mirror'),
+    h('p', {class: 'lede'}, 'Your voice as a picture: each bright line is a harmonic of the note you sing. A hum shows few, an open “ah” many, a lip trill a striped band. Sing a vowel chain and watch the pattern change while the note stays still.'),
+    h('div', {class: 'row'}, btn), msg, host));
+  if (Mic.ok) { M_ = mirror(host); btn.textContent = 'Stop'; }   // a redraw with the mic still open keeps showing it
 }
 
 /* ---- songedit.js ---- */
@@ -2542,7 +2585,7 @@ page('together', {name: 'Sing Together', short: 'Together', icon: 'together', dr
   // the lane, sized to both parts, and the mic
   const all = [...P.mel, ...P.harm].filter(m => m != null), laneBox = h('div', {class: 'card tg-lane'});
   const fits = fitShift(mySemis, key, R).room >= 0;
-  const msg = h('p', {class: 'tg-says'}, !R ? `In ${where}, set for a middle range. Find yours in Ear & Pitch and the key follows it.`
+  const msg = h('p', {class: 'tg-says'}, !R ? `In ${where}, set for a middle range. Add yours in your profile and the key follows it.`
     : fits ? `In ${where}, set so your part sits in your range.` : `In ${where}. Your part runs past your range here: sing the notes outside it an octave nearer, or try another key.`);
   let unsub = null;
   const listen = h('button', {class: 'btn acc', id: 'tg-listen', on: {click: async () => {
@@ -4177,8 +4220,8 @@ function drawAnswer(left, right, st, span, who, ranges, rangeOf, set) {
   if (who.length === 2 && c.shifts[0] !== c.shifts[1]) { const up = c.shifts[1] > c.shifts[0] ? who[1] : who[0];
     res.append(h('p', {}, `${skSings(up)} it ${Math.abs(c.shifts[1] - c.shifts[0]) > 12 ? 'two octaves' : 'an octave'} higher.`)); }
   const noRange = who.filter((s, i) => !ranges[i]);
-  if (noRange.length) res.append(h('p', {class: 'muted'}, who.length === 1 ? 'Using a middle range. Find yours in Ear & Pitch.'
-    : noRange.map(s => `${s.name} has no range yet, so a middle range stands in.`).join(' '), ' ', h('button', {class: 'linkbtn', on: {click: () => { setActiveSinger(noRange[0].id); go('ear'); }}}, 'Find a range')));
+  if (noRange.length) res.append(h('p', {class: 'muted'}, who.length === 1 ? 'Using a middle range. Add yours in your profile.'
+    : noRange.map(s => `${s.name} has no range yet, so a middle range stands in.`).join(' '), ' ', h('button', {class: 'linkbtn', on: {click: () => { setActiveSinger(noRange[0].id); go('me', 'range'); }}}, 'Add a range')));
   const r0 = ranges[0] || keysMid(), lo = Math.max(36, Math.min(r0[0], ...ends.flat()) - 2), hi = Math.min(84, Math.max(r0[1], ...ends.flat()) + 2);
   res.append(keyboard(lo, hi, {lit: [...new Set(ends.flat())], you: ranges[0] || null, on: m => hearNote(m)}),
     h('div', {class: 'row'}, h('button', {class: 'btn', id: 'sk-hear', on: {click: () => hearPair(ends[0][0], ends[0][1])}}, 'Hear the lowest and highest')));
@@ -4381,7 +4424,7 @@ function sessionScreen(v, planId, {handsfree = false, wait = false} = {}) {
     releaseWake();
     const n = streakCount(sungDays(), today());
     screen.replaceChildren(h('div', {class: 'ss-done'}, h('h2', {class: 'ss-name'}, 'Done'), h('p', {}, `That is day ${n}. Drink some water, and keep your talking easy for a while.`),
-      h('button', {class: 'btn acc', on: {click: () => go('today')}}, 'Back to Today')));
+      h('button', {class: 'btn acc', on: {click: () => go('warm', 'sessions')}}, 'Back to sessions')));
     if (handsfree) Speak.say(`That is the session. Day ${n}.`);
   };
   const S = window.__sess = makeSession(planId, {voice: handsfree, onChange: draw, onTick: tick, onDone: done,
@@ -4392,7 +4435,7 @@ function sessionScreen(v, planId, {handsfree = false, wait = false} = {}) {
   let armed = 0;   // End takes two taps: a pocket press must not throw the session away
   end.addEventListener('click', () => {
     if (!armed) { end.textContent = 'Tap End again to stop'; end.classList.add('armed'); armed = setTimeout(() => { armed = 0; end.textContent = 'End'; end.classList.remove('armed'); }, 3000); return; }
-    clearTimeout(armed); S.end(); go('today'); });
+    clearTimeout(armed); S.end(); go('warm', 'sessions'); });
 
   // Hands-free: the screen stays awake; a hidden page pauses (and asks for the screen again when it comes back)
   async function askWake() { try { if (navigator.wakeLock && navigator.wakeLock.request) wake = await navigator.wakeLock.request('screen'); } catch (e) { wake = null; } }
@@ -4409,61 +4452,109 @@ function sessionScreen(v, planId, {handsfree = false, wait = false} = {}) {
   return S;
 }
 
-/* ---- p_today.js ---- */
-/* ================================================================ Today: home
-   The breathing ring is the button that starts today's session; Hands-free runs it with the phone in a pocket. Underneath,
-   the session's five stages tick as you go, your range sits beside them, and the other places are a tap away. */
-const TODAY_GROUPS = [
-  ['Body & breath', ['farinelli', 'hiss', 'pulse', 'neck', 'jaw', 'stretch', 'wince', 'vvv']],
-  ['Trills & sirens', ['hum', 'trill5', 'tongue', 'straw', 'siren', 'ng']],
-  ['Onsets', ['five', 'gee', 'mum', 'stacc', 'desc5', 'hey', 'vowel5']],
-  ['Across the break', ['triad', 'arp8', 'nine', 'leaps', 'minor', 'penta', 'messa']],
-  ['Cool down', ['yawn', 'cooldown']],
-];
-ICON.headphones = svgI('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>');
+/* ---- p_me.js ---- */
+/* ================================================================ Profile (#me): who is singing, a few lines about them, their range, the microphone
+   Opened from the top bar's person button, and from any place that needs a range it does not have (#me/range opens the finder).
+   Per singer: vm2.profile.<id> = {notes, genres}; the range keeps its own key (sheets.js rangeKey). */
+const GENRES = ['Folk & bluegrass', 'Country', 'Pop', 'Rock', 'Singer-songwriter', 'R&B & soul', 'Gospel', 'Jazz', 'Musical theatre', 'Classical', 'Metal & hard rock', 'Worship'];
+const profileOf = id => { const p = store.get('profile.' + id, null); return {notes: '', genres: [], ...(p && typeof p === 'object' ? p : {})}; };
+const keepProfile = (id, p) => store.set('profile.' + id, p);
+function openMyVoice() { closeSheet(); go('me'); }          // the older name, still called by Sing Together
 
-page('today', {name: 'Today', short: 'Today', icon: 'today', draw(v, arg) {
-  if (typeof arg === 'string' && arg.startsWith('session:')) { sessionScreen(v, arg.slice(8), {wait: fromAddress}); return; }
-  if (arg === 'handsfree') { sessionScreen(v, 'daily', {handsfree: true, wait: fromAddress}); return; }
-  const R = savedRange(), daily = PLAN_OF('daily'), done = doneToday();
+page('me', {name: 'Profile', short: 'Profile', icon: 'voice', draw(v, arg) {
+  const me = activeSinger(), all = singers(), prof = profileOf(me.id);
+  v.append(h('h1', {class: 'ph'}, 'Profile'));
+  drawRangeSec(v, me, arg === 'range');
+  drawMicSec(v);
 
-  // the ring: tap to begin
-  const ring = breathRing(); ring.el.classList.add('idle'); ring.count.textContent = ''; ring.label.textContent = '';
-  const begin = h('button', {class: 'today-begin', id: 'today-begin', on: {click: () => go('today', 'session:daily')}},
-    ring.el, h('span', {class: 'tb-word'}, 'Breathe in, begin'), h('span', {class: 'tb-sub'}, `${daily.name} · ${Math.floor(daily.total / 60)} minutes`));
-  const hf = h('button', {class: 'btn ghost today-hf', id: 'today-hf', on: {click: () => go('today', 'handsfree')}}, h('span', {html: ICON.headphones}), 'Hands-free');
-  const others = h('div', {class: 'row today-plans'}, D.sessions.filter(p => p.id !== 'daily').map(p =>
-    h('button', {class: 'chip', on: {click: () => go('today', 'session:' + p.id)}}, `${p.name} · ${Math.floor(p.total / 60)} min`)));
+  // singers: one or two share the book
+  const rows = all.map(s => h('div', {class: 'mv-singer' + (s.id === me.id ? ' on' : '')},
+    h('input', {class: 'mv-name', value: s.name, 'aria-label': 'Name', maxlength: 24, on: {change: e => { renameSinger(s.id, e.target.value); go('me'); }}}),
+    h('span', {class: 'mv-sr'}, s.range ? `${midiLabel(s.range[0])} – ${midiLabel(s.range[1])}` : 'no range yet'),
+    s.id === me.id ? (all.length > 1 ? h('span', {class: 'mv-now'}, 'singing now') : null)
+      : h('button', {class: 'btn small mv-me', on: {click: () => { setActiveSinger(s.id); go('me'); }}}, 'This is me now'),
+    all.length > 1 ? h('button', {class: 'btn ghost small mv-rm', on: {click: () => { removeSinger(s.id); go('me'); }}}, 'Remove') : null));
+  v.append(h('section', {class: 'card me-sec'}, h('div', {class: 'k'}, 'Singers'), ...rows,
+    all.length < 2 ? h('button', {class: 'btn ghost', id: 'mv-add', on: {click: () => { addSinger(''); go('me'); }}}, 'Add a second singer') : null));
 
-  // the five stages of the daily session, ticked when all their steps are done today
-  const ids = daily.steps.map(s => s.id);
-  const ladder = h('ol', {class: 'ladder5'}, TODAY_GROUPS.map(([label, group]) => { const mine = ids.filter(id => group.includes(id)), ok = mine.length && mine.every(id => done[id]);
-    return h('li', {class: ok ? 'done' : ''}, h('b', {}, label), h('span', {}, mine.map(id => (D.coach[id] || {}).cue || id).join(' · '))); }));
+  // about you: a few lines, and what you are singing toward
+  const notes = h('textarea', {id: 'me-notes', rows: 3, placeholder: 'What you sing, what you want your voice to do, anything a teacher should know.',
+    'aria-label': 'About you as a singer', on: {change: e => { prof.notes = e.target.value; keepProfile(me.id, prof); }}});
+  notes.value = prof.notes;
+  const chips = h('div', {class: 'me-genres', role: 'group', 'aria-label': 'Genres'}, GENRES.map(g => { const on = prof.genres.includes(g);
+    return h('button', {class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', on: {click: e => {
+      prof.genres = prof.genres.includes(g) ? prof.genres.filter(x => x !== g) : [...prof.genres, g]; keepProfile(me.id, prof);
+      const b = e.currentTarget, now = prof.genres.includes(g); b.classList.toggle('on', now); b.setAttribute('aria-pressed', now ? 'true' : 'false'); }}}, g); }));
+  v.append(h('section', {class: 'card me-sec'}, h('div', {class: 'k'}, all.length > 1 ? `About ${me.name}` : 'About you'), notes,
+    h('div', {class: 'k me-k2'}, 'Singing toward'), chips));
 
-  // your range, and where today's exercises sit in it
-  const rangeCard = h('div', {class: 'card today-range'});
-  if (R) { const a = warmStart(EXMAP.arp8, R);
-    rangeCard.append(h('div', {class: 'k'}, 'Your range'), h('div', {class: 'tr-col', html: rangeColumn({range: R, brk: myBreak(), zone: [a.start, a.start + a.climb + 12], lo: R[0] - 4, hi: R[1] + 4})}),
-      h('p', {}, `${midiName(R[0])} to ${midiName(R[1])}. The shaded band is today’s work.`)); }
-  else rangeCard.append(h('div', {class: 'k'}, 'Your range'), h('p', {}, 'Find your range once and every exercise starts in the right place. Until then the book uses a middle range.'),
-    h('button', {class: 'btn acc', id: 'today-findrange', on: {click: () => go('ear', 'range')}}, 'Find your range'));
-
-  // the other places, and your last recording
-  const last = h('div', {class: 'card today-card'}, h('div', {class: 'k'}, 'Last recording'), h('p', {class: 'muted'}, 'None yet. Record a take on any exercise card.'));
-  Takes.list().then(l => { const t = l[0]; if (!t || !document.contains(last)) return; const au = new Audio(Takes.url(t));
-    last.replaceChildren(h('div', {class: 'k'}, 'Last recording'), h('p', {}, `${t.label} · ${t.secs.toFixed(1)} s`), h('button', {class: 'btn ghost', on: {click: () => { au.currentTime = 0; au.play().catch(() => {}); }}}, 'Play it'));
-    onLeave(() => au.pause()); });
-  const cards = h('div', {class: 'today-cards'},
-    h('button', {class: 'card today-card', on: {click: () => go('warm')}}, h('div', {class: 'k'}, 'Warm Up'), h('p', {}, 'Learn an exercise: hear it, read how, try it.')),
-    h('button', {class: 'card today-card', on: {click: () => go('ear')}}, h('div', {class: 'k'}, 'Ear & Pitch'), h('p', {}, 'Match a note, sing an interval, the solfège ladder.')),
-    h('button', {class: 'card today-card', on: {click: () => go('together')}}, h('div', {class: 'k'}, 'Sing Together'), h('p', {}, 'Sing a harmony while the book sings the tune.')),
-    last);
-
-  v.append(h('div', {class: 'today'},
-    h('div', {class: 'today-hero'}, begin, hf, others),
-    h('div', {class: 'card today-ladder'}, h('div', {class: 'k'}, 'Today’s session'), ladder),
-    rangeCard, cards));
+  // recordings, days, voice care
+  const recs = h('div', {class: 'me-recs'}, h('p', {class: 'muted'}, 'None yet. Record a take on any exercise card.'));
+  Takes.list().then(l => { if (!l.length || !document.contains(recs)) return; const els = [];
+    recs.replaceChildren(...l.map(t => { const au = new Audio(Takes.url(t)); els.push(au);
+      return h('div', {class: 'me-rec'}, h('span', {}, `${t.label} · ${t.secs.toFixed(1)} s`), h('button', {class: 'btn ghost small', on: {click: () => { au.currentTime = 0; au.play().catch(() => {}); }}}, 'Play')); }));
+    onLeave(() => els.forEach(a => a.pause())); });
+  const sung = new Set(sungDays()), n = streakCount([...sung], today()), dots = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(today() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - i); const s = isoDay(d);
+    dots.push(h('i', {class: sung.has(s) ? 'on' : '', title: s})); }
+  v.append(h('section', {class: 'card me-sec'}, h('div', {class: 'k'}, 'Recordings'), recs),
+    h('section', {class: 'card me-sec'}, h('div', {class: 'k'}, 'Days'), h('p', {}, n ? `day ${n}` : 'No days sung yet.'), h('div', {class: 'mv-dots', 'aria-hidden': 'true'}, dots)),
+    h('section', {class: 'card me-sec'}, h('div', {class: 'k'}, 'Voice care'), h('div', {class: 'mv-care'}, ...VOICE_CARE.map(id => h('button', {class: 'term', on: {click: () => openConcept(id)}}, CMAP[id].term)))));
+  if (arg === 'range') requestAnimationFrame(() => { const r = $('#me-range'); if (r && r.scrollIntoView) r.scrollIntoView({block: 'start'}); });
 }});
+
+// the range: what is saved, and the finder (a lane, Listen, Save) when you open it
+function drawRangeSec(v, me, open) {
+  const R = me.range, vt = R && voiceTypeFor(R[0], R[1]), brk = myBreak();
+  const sec = h('section', {class: 'card me-sec', id: 'me-range'}, h('div', {class: 'k'}, 'Range'));
+  v.append(sec);
+  const summary = R ? h('div', {class: 'mv-range'}, h('div', {class: 'mv-col', html: rangeColumn({range: R, brk, lo: R[0] - 5, hi: R[1] + 5})}),
+      h('div', {class: 'mv-words'}, h('div', {class: 'mv-big'}, `${midiLabel(R[0])} – ${midiLabel(R[1])}`),
+        vt ? h('p', {}, `Closest to ${vt.name.toLowerCase()}.`) : null, brk ? h('p', {}, `Your break is around ${midiLabel(brk[0])} to ${midiLabel(brk[1])}.`) : null))
+    : h('p', {}, 'Not found yet. Every exercise, round and song key is set from it, so this is the one thing to do first.');
+  sec.append(summary);
+  if (!open) { sec.append(h('button', {class: 'btn ' + (R ? 'ghost' : 'acc'), id: 'me-findrange', on: {click: () => go('me', 'range')}}, R ? 'Find it again' : 'Find your range')); return; }
+
+  const finder = rangeFinder(), stage = h('div', {class: 'me-lane'}), so = h('p', {class: 'me-sofar', id: 'me-sofar'}, 'Nothing heard yet.'), msg = h('p', {class: 'ro-msg'});
+  const listen = h('button', {class: 'btn acc', id: 'me-listen'}, 'Listen');
+  sec.append(h('p', {class: 'guide'}, 'Sing a comfortable “ah” and hold it. Step down a note at a time until it turns breathy, then up until it thins. Only steady notes count.'),
+    stage, so, msg, h('div', {class: 'row'}, listen,
+      h('button', {class: 'btn', id: 'me-save', on: {click: () => {
+        // a range is at least five half steps: one held note (or two close ones) would set every key in the book from nothing
+        if (finder.lo == null || finder.hi - finder.lo < RANGE_MIN) { toast('Sing a lower note and a higher one first, each held steady.'); return; }
+        saveRange([finder.lo, finder.hi]); const t = voiceTypeFor(finder.lo, finder.hi);
+        toast(`Saved${singers().length > 1 ? ` for ${activeSinger().name}` : ''}: ${midiName(finder.lo)} to ${midiName(finder.hi)}.` + (t && t.passaggio ? ` Your break is around ${midiName(t.passaggio[0])} to ${midiName(t.passaggio[1])}.` : ''));
+        go('me'); }}}, 'Save as my range'),
+      h('button', {class: 'btn ghost', id: 'me-skip', on: {click: () => { saveRange([52, 72]); toast('Saved a middle range, E3 to C5. Find your own when you can.'); go('me'); }}}, 'Use a middle range')));
+  const L = lane(stage, {lo: 40, hi: 84}); onLeave(() => L.destroy());
+  const onFrame = fr => { L.push(fr.midi); const g = finder.feed(fr.midi);
+    if (g) so.textContent = `So far: ${midiName(g.lo)} to ${midiName(g.hi)}, ${g.hi - g.lo} half steps.`; };
+  listen.addEventListener('click', async () => {
+    if (Mic.ok) { Mic.stop(); listen.textContent = 'Listen'; return; }
+    msg.textContent = ''; if (!await Mic.open()) { msg.textContent = micMessage(Mic.state); return; }
+    listen.textContent = 'Stop'; Mic.onFrame(onFrame); });
+  if (Mic.ok) { listen.textContent = 'Stop'; Mic.onFrame(onFrame); }
+}
+
+// the microphone check: is it on, how loud, what note it hears (so a quiet mic or a blocked one shows here, not mid-exercise)
+function drawMicSec(v) {
+  const meter = h('div', {class: 'me-meter'}, h('i', {})), heard = h('p', {class: 'me-heard', id: 'me-heard'}, ''), msg = h('p', {class: 'ro-msg', id: 'me-micmsg'});
+  // what the technique detectors hear, in numbers: their thresholds are first estimates, tuned by singing at this
+  const tech = h('p', {class: 'ro-tech', id: 'me-tech'}, '');
+  const test = h('button', {class: 'btn ghost', id: 'me-mictest'}, 'Test the microphone');
+  v.append(h('section', {class: 'card me-sec'}, h('div', {class: 'k'}, 'Microphone'),
+    h('p', {class: 'muted'}, 'Sing or hum. The bar moves with your voice and the note shows when it hears a steady pitch. On an iPhone, hold it about an arm’s length away.'),
+    meter, heard, tech, msg, h('div', {class: 'row'}, test)));
+  let un = null;
+  const onFrame = fr => { $('i', meter).style.width = Math.min(100, Math.round(fr.rms * 600)) + '%';
+    heard.textContent = fr.midi != null ? `Hears ${midiName(Math.round(fr.midi))}` : fr.rms > .01 ? 'Hears sound, no steady note yet' : 'Quiet';
+    tech.textContent = `${fr.tech} · high/low ${fr.hf != null ? fr.hf.toFixed(2) : '–'} · flutter ${fr.mod && fr.mod.hz ? fr.mod.hz.toFixed(1) + ' Hz, ' + fr.mod.depth.toFixed(2) : '–'}`; };
+  test.addEventListener('click', async () => {
+    if (un) { un(); un = null; Mic.stop(); test.textContent = 'Test the microphone'; heard.textContent = ''; $('i', meter).style.width = '0'; return; }
+    msg.textContent = ''; if (!await Mic.open()) { msg.textContent = micMessage(Mic.state); return; }
+    test.textContent = 'Stop'; un = Mic.onFrame(onFrame); });
+  onLeave(() => { if (un) un(); });
+}
 
 start();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
