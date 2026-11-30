@@ -584,6 +584,47 @@ details.sess:not([open]){gap:0}
 .er-tap.hit{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 18%,transparent)}
 .er-tap.miss{border-color:var(--warn)}
 
+/* ---------------------------------------------------------------- Songs · Memos: record, loose memos, songs made of parts */
+.memos{max-width:820px;margin:0 auto}
+.memo-recbox{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.memo-recbox .row{align-items:center;gap:14px}
+.memo-rec{min-height:56px;font-size:18px;padding:10px 26px;display:inline-flex;align-items:center;gap:10px}
+.rec-dot{width:14px;height:14px;border-radius:50%;background:currentColor;opacity:.85}
+.memo-rec.on{background:var(--warn);border-color:var(--warn)}
+.memo-rec.on .rec-dot{border-radius:3px;animation:a-tap 1s ease-in-out infinite}
+.mr-time{font:400 30px/1 var(--display);color:var(--ink);min-width:3ch}
+.memo-sec{margin-top:18px}
+.memo-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.memo-list{display:flex;flex-direction:column;gap:8px}
+.memo-item{background:var(--panel);border:1px solid var(--rule);border-radius:16px}
+.memo-item.dragging{box-shadow:0 8px 24px rgba(0,0,0,.18);position:relative;z-index:2}
+.memo-row{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.memo-row.playing{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:16px}
+.memo-grip{font-size:22px;color:var(--mute);padding:6px 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.memo-play{width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--glass);color:var(--ink);font-size:15px;flex:none}
+.memo-play.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.memo-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.memo-name{font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memo-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+.memo-sub em{font-style:normal;color:var(--mute)}
+.memo-tags{display:inline-flex;flex-wrap:wrap;gap:4px}
+.memo-tags i{font-style:normal;font-size:12px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--sage) 20%,transparent);color:var(--ink)}
+.memo-dots{min-width:44px;min-height:44px;font-size:20px;line-height:1}
+.memo-more{display:flex;flex-direction:column;gap:10px;padding:4px 14px 14px}
+.memo-lab{display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.memo-in{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);text-transform:none;letter-spacing:0}
+.memo-tagpick{flex-wrap:wrap;gap:6px}
+.memo-tagpick .chip{font-size:14px;color:var(--ink);text-transform:none;letter-spacing:0}
+.memo-tagpick .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.memo-btns{flex-wrap:wrap;gap:8px}
+.memo-del.armed{background:var(--warn);color:var(--onacc);border-color:var(--warn)}
+.memo-songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.memo-song{display:flex;flex-direction:column;gap:4px;text-align:left;color:var(--ink);padding:14px 16px}
+.memo-song b{font-size:17px;font-weight:600}
+.memo-song span{font-size:14px;color:var(--ink2)}
+.memo-title{margin:0}
+.memo-add,.memo-actions{margin-top:12px}
+
 /* ===== VI · the Song Sketchpad (cp-): your song | the compass with the microphone under it | then notes to sing, words, saved songs */
 :root{--cp-wedge:color-mix(in srgb,var(--sage) 18%,var(--bg))}
 :root[data-theme="dusk"]{--cp-wedge:color-mix(in srgb,var(--sage) 26%,var(--bg))}
@@ -4299,7 +4340,7 @@ if (typeof module !== 'undefined') module.exports = Suggest;
    Three views on #songs/<view>: Move a song (the song's lowest and highest notes -> the best key for your range, or for both
    singers), the Sketchpad (sketch.js, the Song Compass), and Keys & chords (the circle and the chords in a key). The key maths
    is keys.js; the saved answers are vm2.keylist. */
-const SK_VIEWS = [['move', 'Move a song'], ['sketch', 'Sketchpad'], ['keys', 'Keys & chords']];
+const SK_VIEWS = [['memos', 'Memos'], ['move', 'Move a song'], ['sketch', 'Sketchpad'], ['keys', 'Keys & chords']];   // memos first (memos.js); the rest are tools
 const SK_NOTES = Array.from({length: 49}, (_, i) => 36 + i);          // C2 … C6, the notes a song's ends can be
 const skList = () => { const v = store.get('keylist', []); return Array.isArray(v) ? v : []; };
 const skYour = s => s.name === 'You' ? 'your' : `${s.name}’s`;          // the default first singer is "You"
@@ -4311,15 +4352,18 @@ function skShelf() {
     ...(mine.length ? [{group: 'Your songs', items: mine.map(s => [s.id, s.title || 'My song'])}] : [])];
 }
 
-page('songs', {name: 'Songs & Keys', short: 'Songs', icon: 'songs', draw(v, arg) {
-  const st = state('songs', {view: 'move', src: 'book', piece: 'song-amazing-grace', key0: 'G', mode: 'major', lo: 55, hi: 67, pick: null, who: null, title: ''});
-  if (SK_VIEWS.some(x => x[0] === arg)) st.view = arg;
-  if (!SK_VIEWS.some(x => x[0] === st.view)) st.view = 'move';
+page('songs', {name: 'Songs', short: 'Songs', icon: 'songs', draw(v, arg) {
+  const st = state('songs', {view: 'memos', src: 'book', piece: 'song-amazing-grace', key0: 'G', mode: 'major', lo: 55, hi: 67, pick: null, who: null, title: ''});
+  const songArg = typeof arg === 'string' && arg.startsWith('song:') ? arg.slice(5) : null;
+  if (songArg) st.view = 'memos';
+  else if (SK_VIEWS.some(x => x[0] === arg)) st.view = arg;
+  if (!SK_VIEWS.some(x => x[0] === st.view)) st.view = 'memos';
   const save = () => keep('songs', st);
   const views = seg('View', SK_VIEWS, st.view, x => { st.view = x; save(); go('songs', x); });
   skId(views).id = 'sk-view';
-  v.append(h('h1', {class: 'ph'}, 'Songs & Keys'), h('div', {class: 'toolbar'}, views));
+  v.append(h('h1', {class: 'ph'}, 'Songs'), h('div', {class: 'toolbar'}, views));
   save();
+  if (st.view === 'memos') return drawMemos(v, songArg);
   if (st.view === 'sketch') return drawSketch(v);
   if (st.view === 'keys') return drawKeysView(v, st, save);
   drawMove(v, st, save);
@@ -4461,6 +4505,240 @@ function drawKeysView(v, st, save) {
     [0, 3, 4, 0].forEach((d, i) => { for (let k = 0; k < 4; k++) ev.push({at: (i * 4 + k) * b, fn: t => { click(t, k === 0); if (k === 0) chordMidi(K, rows[d]).forEach(m => sing(m, t, b * 3.8, {gain: .18})); },
       ui: () => { onBeat(k); cards.forEach((c, j) => c.classList.toggle('on', j === d)); }}); });
     Seq.run(ev, 16 * b, () => { cards.forEach(c => c.classList.remove('on')); onStop(); }); }});
+}
+
+/* ---- memos.js ---- */
+/* ================================================================ Memos (Songs): sing an idea, keep it, build a song from the pieces
+   A memo starts loose. Put it in a song, tag it (verse, chorus…), drag the parts into order, play them back to back, copy a part to use
+   it again, and save the song out as numbered audio files. Audio only: nothing here reads the notes. Kept on this device in IndexedDB
+   vm2-memos: memos {id, blob, mime, secs, created, name, note, tags, song} and songs {id, name, created, order: [memo ids]}. */
+const MEMO_TAGS = ['melody', 'intro', 'verse', 'chorus', 'bridge'];
+
+const MemoDB = (() => {
+  let dbp = null;                                   // one connection for the session; a failure lets the next call try again
+  const db = () => dbp || (dbp = new Promise((res, rej) => { try { const r = indexedDB.open('vm2-memos', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('memos', {keyPath: 'id'}); r.result.createObjectStore('songs', {keyPath: 'id'}); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }).catch(e => { dbp = null; throw e; }));
+  const tx = async (store, mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(store, mode), out = fn(t.objectStore(store));
+    t.oncomplete = () => res(out && 'result' in out ? out.result : undefined); t.onerror = () => rej(t.error); }); };
+  const all = async store => { try { return (await tx(store, 'readonly', s => s.getAll())) || []; } catch (e) { return []; } };
+  const put = async (store, x) => { try { await tx(store, 'readwrite', s => s.put(x)); return true; } catch (e) { return false; } };
+  const del = async (store, id) => { try { await tx(store, 'readwrite', s => s.delete(id)); return true; } catch (e) { return false; } };
+  return { memos: () => all('memos'), songs: () => all('songs'),
+    saveMemo: m => put('memos', m), saveSong: s => put('songs', s), removeMemo: id => del('memos', id), removeSong: id => del('songs', id) };
+})();
+const memoId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+// ask once for storage the phone will not clear to make room
+let memoPersistAsked = false;
+function memoPersist() { if (memoPersistAsked) return; memoPersistAsked = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} }
+
+// a memo's label: its name, or when it was sung
+function memoWhen(t) {
+  const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  const day = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+  return (day === 0 ? 'Today' : day === 1 ? 'Yesterday' : d.toLocaleDateString([], {month: 'short', day: 'numeric'})) + ' ' + hm;
+}
+const memoLabel = m => m.name || memoWhen(m.created);
+const memoLen = secs => fmtSec(Math.max(0, Math.round(secs || 0)));
+const memoExt = mime => /mp4|aac|m4a/.test(mime || '') ? 'm4a' : /ogg/.test(mime || '') ? 'ogg' : /wav/.test(mime || '') ? 'wav' : 'webm';
+const fileSafe = s => String(s).replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'memo';
+// a song's parts in order: the ids it lists that still exist, then any memo that says it belongs here but is not listed
+function songParts(song, memos) {
+  const mine = memos.filter(m => m.song === song.id), byId = Object.fromEntries(mine.map(m => [m.id, m]));
+  const listed = (song.order || []).filter(id => byId[id]).map(id => byId[id]);
+  return [...listed, ...mine.filter(m => !listed.includes(m))];
+}
+// move an item from one place in a list to another (the drag's result)
+function moveItem(list, from, to) { const a = list.slice(), [x] = a.splice(from, 1); a.splice(Math.max(0, Math.min(a.length, to)), 0, x); return a; }
+// the files a song saves to: numbered in order, tagged, named
+function memoFiles(parts, songName) {
+  return parts.map((m, i) => new File([m.blob], `${String(i + 1).padStart(2, '0')} ${fileSafe([m.tags && m.tags[0], m.name].filter(Boolean).join(' - ') || memoWhen(m.created))}.${memoExt(m.mime)}`,
+    {type: m.mime || m.blob.type || 'audio/mp4'}));
+}
+async function memoShare(files, title) {
+  try { if (navigator.canShare && navigator.canShare({files})) { await navigator.share({files, title}); return true; } }
+  catch (e) { if (e && e.name === 'AbortError') return true; }
+  files.forEach(f => { const a = h('a', {href: URL.createObjectURL(f), download: f.name}); document.body.append(a); a.click(); a.remove(); });   // a computer: downloads
+  return true;
+}
+
+/* ---------------------------------------------------------------- playing: one memo, or a song's parts back to back with no gap */
+let memoAudio = null;
+function memoStop() { if (memoAudio) { const a = memoAudio; memoAudio = null; a.stop(); } }
+function playMemo(m, onEnd = () => {}) {
+  memoStop(); const el = new Audio(URL.createObjectURL(m.blob));
+  const me = {stop() { el.pause(); URL.revokeObjectURL(el.src); onEnd(); }};
+  el.onended = () => { if (memoAudio === me) { memoAudio = null; URL.revokeObjectURL(el.src); onEnd(); } };
+  el.play().catch(() => { if (memoAudio === me) memoAudio = null; onEnd(); });
+  return memoAudio = me;
+}
+// every part decoded, then each started where the last one ends; onPart(i) as each begins, onDone at the end or when stopped
+async function playParts(parts, {onPart = () => {}, onDone = () => {}} = {}) {
+  memoStop(); const ctx = audio(); let stopped = false; const srcs = [], timers = [];
+  const me = {stop() { if (stopped) return; stopped = true; srcs.forEach(s => { try { s.stop(); } catch (e) {} }); timers.forEach(clearTimeout); onDone(); }};
+  memoAudio = me;
+  const bufs = [];
+  for (const m of parts) { try { bufs.push(await ctx.decodeAudioData(await m.blob.arrayBuffer())); } catch (e) { bufs.push(null); } }
+  if (stopped) return me;
+  const lost = bufs.filter(x => !x).length;
+  if (lost) toast(lost === bufs.length ? 'These memos could not be played here.' : `${lost} part${lost > 1 ? 's' : ''} could not be played and ${lost > 1 ? 'are' : 'is'} skipped.`);
+  let t = ctx.currentTime + .08;
+  bufs.forEach((b, i) => { if (!b) return; const s = ctx.createBufferSource(); s.buffer = b; s.connect(A.out); s.start(t); srcs.push(s);
+    timers.push(setTimeout(() => !stopped && onPart(i), Math.max(0, (t - ctx.currentTime) * 1000))); t += b.duration; });
+  timers.push(setTimeout(() => { if (memoAudio === me) memoAudio = null; if (!stopped) { stopped = true; onDone(); } }, Math.max(0, (t - ctx.currentTime) * 1000) + 60));
+  return me;
+}
+
+/* ---------------------------------------------------------------- the view: #songs/memos and #songs/song:<id> */
+async function drawMemos(v, songId = null) {
+  const box = h('div', {class: 'memos'}); v.append(box);
+  const [memos, songs] = await Promise.all([MemoDB.memos(), MemoDB.songs()]);
+  if (!document.contains(box)) return;
+  const song = songId ? songs.find(s => s.id === songId) : null;
+  if (songId && !song) { go('songs', 'memos'); return; }
+  onLeave(memoStop);
+  if (song) drawSong(box, song, memos, songs); else { box.append(recorder(null)); drawShelf(box, memos, songs); }
+}
+
+// the record button: open the mic inside the tap, record, save on Stop (or when you leave mid-take)
+function recorder(song) {
+  const time = h('span', {class: 'mr-time', id: 'memo-time'}, ''), msg = h('p', {class: 'ro-msg', id: 'memo-msg'});
+  let tick = 0, t0 = 0;
+  const btn = h('button', {class: 'btn acc memo-rec', id: 'memo-rec', 'aria-pressed': 'false'}, h('i', {class: 'rec-dot'}), h('span', {}, song ? 'Record into this song' : 'Record'));
+  const save = async took => {
+    if (!took || !took.blob || !took.blob.size) return;
+    const m = {id: memoId(), blob: took.blob, mime: took.blob.type, secs: took.secs, created: Date.now(), name: '', note: '', tags: [], song: song ? song.id : null};
+    if (!(await MemoDB.saveMemo(m))) { toast('The memo could not be saved on this device.'); return; }
+    memoPersist();
+    if (song) { song.order = [...(song.order || []), m.id]; await MemoDB.saveSong(song); }
+    return m;
+  };
+  // Stop: save and redraw here. Leaving mid-take: the take is still saved, and the memos redraw if that is where you went
+  const finish = async (redraw = true) => { clearInterval(tick); const took = await Mic.stopRecording();
+    if (redraw || !Mic._subs.length) Mic.stop();
+    const m = await save(took); if (redraw) go(); else if (m && current === 'songs' && $('#main .memos')) go(); };
+  btn.addEventListener('click', async () => {
+    if (Mic.recording) { btn.disabled = true; finish(); return; }
+    msg.textContent = ''; memoStop();
+    if (!(Mic.ok || await Mic.open())) { msg.textContent = micMessage(Mic.state); return; }
+    if (!Mic.record()) { msg.textContent = 'This browser cannot record. Try the installed app or Safari.'; Mic.stop(); return; }
+    t0 = performance.now(); btn.setAttribute('aria-pressed', 'true'); btn.lastChild.textContent = 'Stop'; btn.classList.add('on');
+    tick = setInterval(() => { time.textContent = memoLen((performance.now() - t0) / 1000); }, 250); time.textContent = '0:00';
+  });
+  onLeave(() => { clearInterval(tick); if (Mic.recording) finish(false); else if (Mic.ok) Mic.stop(); });   // leaving mid-take keeps the take
+  return h('section', {class: 'card memo-recbox'}, h('div', {class: 'row'}, btn, time), msg);
+}
+
+function drawShelf(box, memos, songs) {
+  const loose = memos.filter(m => !m.song || !songs.some(s => s.id === m.song)).sort((a, b) => b.created - a.created);
+  box.append(h('section', {class: 'memo-sec', id: 'memo-loose'}, h('h2', {class: 'sec-h'}, 'Loose memos'),
+    loose.length ? h('div', {class: 'memo-list'}, loose.map(m => memoRow(m, {songs}))) : h('p', {class: 'muted'}, 'Sing an idea and it lands here. Put it in a song when you know where it goes.')));
+  const newSong = h('button', {class: 'btn ghost small', id: 'memo-newsong', on: {click: async () => {
+    const s = {id: memoId(), name: `Song ${songs.length + 1}`, created: Date.now(), order: []};
+    if (await MemoDB.saveSong(s)) go('songs', 'song:' + s.id); else toast('The song could not be saved on this device.'); }}}, '+ New song');
+  const list = songs.slice().sort((a, b) => b.created - a.created).map(s => { const ps = songParts(s, memos), secs = ps.reduce((a, m) => a + (m.secs || 0), 0);
+    return h('button', {class: 'card memo-song', 'data-id': s.id, on: {click: () => go('songs', 'song:' + s.id)}},
+      h('b', {}, s.name), h('span', {}, `${ps.length} part${ps.length === 1 ? '' : 's'} · ${memoLen(secs)}`)); });
+  box.append(h('section', {class: 'memo-sec', id: 'memo-songs'}, h('div', {class: 'memo-head'}, h('h2', {class: 'sec-h'}, 'Songs'), newSong),
+    list.length ? h('div', {class: 'memo-songs'}, list) : h('p', {class: 'muted'}, 'A song is a set of memos in order: intro, verse, chorus.')));
+}
+
+function drawSong(box, song, memos, songs) {
+  const parts = songParts(song, memos), secs = parts.reduce((a, m) => a + (m.secs || 0), 0);
+  const title = h('h2', {class: 'sec-h memo-title', id: 'memo-title'}, song.name);
+  const more = h('div', {class: 'memo-more', hidden: true});
+  const nameIn = h('input', {class: 'memo-in', id: 'memo-songname', value: song.name, 'aria-label': 'Song name'});
+  nameIn.addEventListener('change', async () => { song.name = nameIn.value.trim() || song.name; await MemoDB.saveSong(song); title.textContent = song.name; });
+  let armed = 0;
+  const del = h('button', {class: 'btn ghost small', id: 'memo-delsong', on: {click: async () => {
+    if (!armed) { del.textContent = 'Tap again: its memos go back to Loose'; armed = setTimeout(() => { armed = 0; del.textContent = 'Delete song'; }, 3000); return; }
+    for (const m of parts) { m.song = null; await MemoDB.saveMemo(m); }
+    await MemoDB.removeSong(song.id); go('songs', 'memos'); }}}, 'Delete song');
+  more.append(h('label', {class: 'memo-lab'}, 'Name', nameIn), del);
+  box.append(h('button', {class: 'linkbtn wx-back', on: {click: () => go('songs', 'memos')}}, '‹ All memos'),
+    h('div', {class: 'memo-head'}, title, h('button', {class: 'btn ghost small memo-dots', 'aria-label': 'Song options', on: {click: () => { more.hidden = !more.hidden; }}}, '⋯')), more,
+    h('p', {class: 'muted', id: 'memo-sum'}, `${parts.length} part${parts.length === 1 ? '' : 's'} · ${memoLen(secs)}`), recorder(song));
+  const list = h('div', {class: 'memo-list memo-parts', id: 'memo-parts'}, parts.map((m, i) => memoRow(m, {songs, song, parts, index: i})));
+  box.append(list);
+  const looseOnes = memos.filter(m => !m.song || !songs.some(s => s.id === m.song));
+  if (looseOnes.length) box.append(h('div', {class: 'memo-add'}, pick('Add a loose memo', [['', 'Choose a memo'], ...looseOnes.map(m => [m.id, `${memoLabel(m)} · ${memoLen(m.secs)}`])], '', async id => {
+    const m = looseOnes.find(x => x.id === id); if (!m) return; m.song = song.id; song.order = [...parts.map(p => p.id), m.id];
+    await MemoDB.saveMemo(m); await MemoDB.saveSong(song); go(); }, 'memo-addloose')));
+  if (parts.length) box.append(h('div', {class: 'row memo-actions'},
+    h('button', {class: 'btn ghost small', id: 'memo-share', on: {click: () => memoShare(memoFiles(parts, song.name), song.name)}}, 'Save to Files')));
+  dragOrder(list, async order => { song.order = order; await MemoDB.saveSong(song); });
+  // Play all in the dock: the parts back to back, the one playing lit
+  if (parts.length) offer({label: `${song.name} · ${memoLen(secs)}`, play: (bpm, onStop) => {
+    Seq.stop(); const rows = () => [...list.querySelectorAll('.memo-row')];
+    let run = null; const me = () => run && run.stop(); Seq.onstop = me;               // the dock's Stop (Seq.stop) ends it
+    const order = rows().map(r => r.dataset.id), now = order.map(id => parts.find(p => p.id === id)).filter(Boolean);
+    playParts(now, {onPart: i => rows().forEach((r, j) => r.classList.toggle('playing', j === i)),
+      onDone: () => { rows().forEach(r => r.classList.remove('playing')); if (Seq.onstop === me) Seq.onstop = null; onStop(); }}).then(r => { run = r; window.__memoRun = r; });
+  }});
+}
+
+// one memo: play, its label and tags, and its options folded under ⋯
+function memoRow(m, {songs, song = null, parts = null, index = 0}) {
+  const play = h('button', {class: 'memo-play', 'aria-label': 'Play'}, '▶');
+  play.addEventListener('click', () => { if (play.classList.contains('on')) { memoStop(); return; }
+    play.classList.add('on'); play.textContent = '■'; playMemo(m, () => { play.classList.remove('on'); play.textContent = '▶'; }); });
+  const tagLine = h('span', {class: 'memo-tags'}, (m.tags || []).map(t => h('i', {}, t)));
+  const label = h('b', {class: 'memo-name'}, memoLabel(m));
+  const more = h('div', {class: 'memo-more', hidden: true});
+  const row = h('div', {class: 'memo-row', 'data-id': m.id},
+    song ? h('span', {class: 'memo-grip', 'aria-label': 'Drag to reorder', title: 'Drag to reorder'}, '≡') : null,
+    play, h('div', {class: 'memo-mid'}, label, h('span', {class: 'memo-sub'}, memoLen(m.secs), tagLine, m.note ? h('em', {}, m.note) : null)),
+    h('button', {class: 'btn ghost small memo-dots', 'aria-label': 'Memo options', on: {click: () => { more.hidden = !more.hidden; if (!more.childNodes.length) fill(); }}}, '⋯'));
+  const keep_ = async () => { if (!(await MemoDB.saveMemo(m))) toast('The memo could not be saved on this device.'); };
+  function fill() {
+    const nameIn = h('input', {class: 'memo-in', value: m.name || '', placeholder: memoWhen(m.created), 'aria-label': 'Name'});
+    nameIn.addEventListener('change', async () => { m.name = nameIn.value.trim(); label.textContent = memoLabel(m); await keep_(); });
+    const noteIn = h('input', {class: 'memo-in', value: m.note || '', placeholder: 'a word about it', 'aria-label': 'Note'});
+    noteIn.addEventListener('change', async () => { m.note = noteIn.value.trim(); await keep_(); go(); });
+    const tagBtns = h('div', {class: 'row memo-tagpick'});
+    const drawTags = () => { tagBtns.replaceChildren(...[...MEMO_TAGS, ...(m.tags || []).filter(t => !MEMO_TAGS.includes(t))].map(t => h('button', {class: 'chip' + ((m.tags || []).includes(t) ? ' on' : ''), 'data-tag': t,
+      'aria-pressed': (m.tags || []).includes(t) ? 'true' : 'false', on: {click: async () => { const has = (m.tags || []).includes(t);
+        m.tags = has ? m.tags.filter(x => x !== t) : [...(m.tags || []), t]; await keep_(); drawTags(); tagLine.replaceChildren(...m.tags.map(x => h('i', {}, x))); }}}, t))); };
+    drawTags();
+    const own = h('input', {class: 'memo-in memo-own', placeholder: 'your own tag', 'aria-label': 'Your own tag'});
+    own.addEventListener('change', async () => { const t = own.value.trim().toLowerCase(); if (!t) return; if (!(m.tags || []).includes(t)) m.tags = [...(m.tags || []), t];
+      own.value = ''; await keep_(); drawTags(); tagLine.replaceChildren(...m.tags.map(x => h('i', {}, x))); });
+    const where = songs.length ? pick('In a song', [['', 'Loose'], ...songs.map(s => [s.id, s.name])], m.song && songs.some(s => s.id === m.song) ? m.song : '', async id => {
+      const from = songs.find(s => s.id === m.song), to = songs.find(s => s.id === id);
+      if (from) { from.order = (from.order || []).filter(x => x !== m.id); await MemoDB.saveSong(from); }
+      m.song = to ? to.id : null; if (to) { to.order = [...(to.order || []).filter(x => x !== m.id), m.id]; await MemoDB.saveSong(to); }
+      await keep_(); go(); }) : null;
+    const copy = h('button', {class: 'btn ghost small memo-copy', on: {click: async () => {
+      const c = {...m, id: memoId(), created: Date.now()};
+      if (!(await MemoDB.saveMemo(c))) { toast('The copy could not be saved on this device.'); return; }
+      if (song) { const ids = parts.map(p => p.id); ids.splice(index + 1, 0, c.id); song.order = ids; await MemoDB.saveSong(song); }
+      go(); }}}, song ? 'Copy here' : 'Copy');
+    const share = h('button', {class: 'btn ghost small', on: {click: () => memoShare(memoFiles([m]), memoLabel(m))}}, 'Save to Files');
+    let armed = 0;
+    const del = h('button', {class: 'btn ghost small memo-del', on: {click: async () => {
+      if (!armed) { del.textContent = 'Tap again to delete'; del.classList.add('armed'); armed = setTimeout(() => { armed = 0; del.textContent = 'Delete'; del.classList.remove('armed'); }, 3000); return; }
+      memoStop(); await MemoDB.removeMemo(m.id); if (song) { song.order = (song.order || []).filter(x => x !== m.id); await MemoDB.saveSong(song); } go(); }}}, 'Delete');
+    more.append(h('label', {class: 'memo-lab'}, 'Name', nameIn), h('div', {class: 'memo-lab'}, 'Tags', tagBtns, own), h('label', {class: 'memo-lab'}, 'Note', noteIn),
+      where || '', h('div', {class: 'row memo-btns'}, copy, share, del));
+  }
+  return h('div', {class: 'memo-item'}, row, more);
+}
+
+// drag a part by its grip to a new place; the new order is saved when you let go
+function dragOrder(list, onOrder) {
+  list.addEventListener('pointerdown', e => {
+    const grip = e.target.closest('.memo-grip'); if (!grip) return;
+    const item = grip.closest('.memo-item'); e.preventDefault(); try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+    item.classList.add('dragging');
+    const move = ev => {
+      const items = [...list.children].filter(x => x !== item);
+      const after = items.find(x => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+      if (after) { if (item.nextSibling !== after) list.insertBefore(item, after); } else if (list.lastChild !== item) list.append(item);
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      item.classList.remove('dragging'); onOrder([...list.querySelectorAll('.memo-row')].map(r => r.dataset.id)); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
 }
 
 /* ---- chant.js ---- */
