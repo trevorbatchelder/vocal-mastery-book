@@ -577,6 +577,12 @@ details.sess:not([open]){gap:0}
 .mirror-host:empty{display:none}                       /* the Mirror's box appears when it listens */
 .med-stage{flex-direction:column;align-items:stretch}
 .med-stage .med-open{align-self:flex-end;margin-right:6px}
+/* Ear · Major or minor: big answer buttons where the lane would be */
+.er-lane.er-taps{height:auto;display:flex;align-items:center;justify-content:center;min-height:150px}
+.er-tap-row{gap:10px;flex-wrap:wrap;justify-content:center}
+.er-tap{min-width:120px;min-height:56px;font-size:18px}
+.er-tap.hit{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 18%,transparent)}
+.er-tap.miss{border-color:var(--warn)}
 
 /* ===== VI · the Song Sketchpad (cp-): your song | the compass with the microphone under it | then notes to sing, words, saved songs */
 :root{--cp-wedge:color-mix(in srgb,var(--sage) 18%,var(--bg))}
@@ -2003,24 +2009,66 @@ function ladderHit(m, rungs) {
 
 /* ---------------------------------------------------------------- a round (pure: the calls, the timing, the score) */
 const RANGE_MIN = 5, ROUND_N = 10, HIT_SHARE = .35;
-const EAR_MODES = [['match', 'Match a note'], ['interval', 'Intervals'], ['ladder', 'Solfège']];
+const EAR_MODES = [['match', 'Match a note'], ['interval', 'Intervals'], ['ladder', 'Solfège'], ['echo', 'Echo'], ['part', 'Hold a part'], ['chords', 'Major or minor'], ['home', 'Find home']];
+const CHORD_SETS = [['mm', 'Major / minor', ['', 'm']], ['sev', '+ seventh', ['', 'm', '7']]];
+const QUAL_SAY = {'': 'Major', m: 'Minor', 7: 'Seventh'};
+const ECHO_SHARE = .6;                                     // the share of a phrase's notes that makes it a hit
 const IV_SETS = [['steps', 'Steps', [1, 2, 3, 4]], ['common', 'Thirds to octave', [3, 4, 5, 7, 12]], ['all', 'All of them', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]];
 const EAR_GUIDE = {
   match: 'Press play. The book sings a note; sing it back while the bar is lit. Then it sings it again so you hear how close you were.',
   interval: 'Press play. The book sings the first note and names the leap; sing the second note while the bar is lit.',
   ladder: 'Press play. The book sings do; sing the syllable it names while the bar is lit.',
+  echo: 'Press play. The book sings a few notes from a song in the book, a beat each; sing them back the same way while the bars are lit.',
+  part: 'Press play. The book sings a note and keeps singing it; sing a third above it, the harmony part, while the bar is lit.',
+  chords: 'Press play. The book plays a chord; tap what you hear. Major sounds settled and bright, minor darker, a seventh restless.',
+  home: 'Press play. The book plays a few chords that stop away from home; sing the note they want to land on, do, while the bar is lit.',
 };
+// a step of the major scale above do (negative steps go below), as a note
+const degMidi = (doM, s) => doM + MAJ[((s % 7) + 7) % 7] + 12 * Math.floor(s / 7);
+// Echo: the opening notes (3–5) of every phrase in the songbook's major-key songs, as notes in the song's own key
+function echoPhrases() {
+  return D.pieces.filter(p => p.kind === 'song' && p.mode === 'major' && Array.isArray(p.phrases)).flatMap(p => p.phrases.map((st, i, a) => {
+    const ns = p.notes.slice(st, i + 1 < a.length ? a[i + 1] : p.notes.length).filter(n => n[0] != null).slice(0, 5).map(n => stepMidi(p.key, n[0]));
+    return ns.length >= 3 ? {title: p.title, ms: ns} : null; })).filter(Boolean);
+}
+// a phrase moved into lo + 1 … hi − 1 keeping its shape, centred; null when it is wider than that
+function fitPhrase(ms, [lo, hi]) {
+  const a = Math.min(...ms), z = Math.max(...ms); if (z - a > hi - lo - 2) return null;
+  const shift = Math.round((lo + hi) / 2 - (a + z) / 2);
+  return ms.map(m => m + shift);
+}
+// Find home: the book's major progressions in plain triads, cut to end away from I (3–4 chords)
+const HOME_PROGS = D.progs.filter(p => !p.minor && p.toks.every(t => t[1] === 0 && (t[2] === '' || t[2] === 'm'))).map(p => {
+  const d = p.toks.map(t => [t[0], t[2]]); while (d.length && d[d.length - 1][0] === 0) d.pop(); return d.slice(0, 4); })
+  .filter(d => d.length >= 3 && d[d.length - 1][0] !== 0);
+const chordNotes = (root, q) => D.qualIv[q].map(x => root + x);
+// Echo's judge: a beat of frames for each note; the phrase is a hit when enough of its notes are
+function echoScore(slots, answers) {
+  const hits = answers.filter((m, j) => answerScore(slots[j] || [], m).hit).length;
+  return {hits, hit: hits >= Math.ceil(answers.length * ECHO_SHARE)};
+}
 const IV_SAY = semis => { const x = IVN[semis]; return x ? x[1].toLowerCase() : `${semis} half steps`; };
 // ten calls set inside the range (lo + 1 … hi − 1), never the same answer twice running
-function earRound(mode, {range = null, ivs = [3, 4, 5, 7, 12], dir = 1, key = null, set = [4, 2], first = true, n = ROUND_N, rand = Math.random} = {}) {
+function earRound(mode, {range = null, ivs = [3, 4, 5, 7, 12], dir = 1, key = null, set = [4, 2], first = true, quals = ['', 'm'], n = ROUND_N, rand = Math.random} = {}) {
   const [lo, hi] = range || [52, 72], out = []; let prev = null;
   const pickOf = a => a[Math.floor(rand() * a.length) % a.length];
   const k = key || ladderKey(range), doM = ladderDo(range, k), rungs = [...MAJ, 12].map(s => doM + s), SOL = D.scales[0].solfege;
   const span = hi - lo - 2;                                  // the notes a call may use: lo + 1 … hi − 1
+  const phrases = mode === 'echo' ? echoPhrases().map(p => ({...p, ms: fitPhrase(p.ms, [lo, hi])})).filter(p => p.ms) : [];
+  // Hold a part: melody steps whose third above still sits inside the range
+  const parts = mode === 'part' ? Array.from({length: 17}, (_, i) => i - 7).filter(s => degMidi(doM, s) >= lo + 1 && degMidi(doM, s + 2) <= hi - 1) : [];
   for (let i = 0; i < n; i++) {
     let c = null;
-    for (let tries = 0; tries < 12 && (!c || c.answer === prev); tries++) {
-      if (mode === 'interval') {
+    for (let tries = 0; tries < 40 && (!c || (c.answer === prev && mode !== 'chords')); tries++) {   // a chord's colour may come twice: two colours would just alternate
+      if (mode === 'echo') { const p = pickOf(phrases.length ? phrases : [{title: '', ms: [lo + 3, lo + 5, lo + 7]}]);
+        c = {call: p.ms, answers: p.ms, answer: p.ms.join(), say: 'Sing it back', song: p.title}; }
+      else if (mode === 'part') { const s = pickOf(parts.length ? parts : [0]), M = degMidi(doM, s), H = degMidi(doM, s + 2);
+        c = {call: first ? [M, H] : [M], answer: H, under: M, say: 'A third above', rung: ((s + 2) % 7 + 7) % 7}; }
+      else if (mode === 'chords') { const q = pickOf(quals), root = 48 + Math.floor(rand() * 12);
+        c = {call: [], chords: [chordNotes(root, q)], answer: q, say: 'What colour?'}; }
+      else if (mode === 'home') { const kk = pickOf(KEYS), prog = pickOf(HOME_PROGS), t0 = tonicMidi(kk) - 12;
+        c = {call: [], chords: prog.map(([d, q]) => chordNotes(t0 + MAJ[d], q)), answer: ladderDo(range, kk), key: kk, say: 'Sing do'}; }
+      else if (mode === 'interval') {
         const fit = ivs.filter(x => x <= span), iv = pickOf(fit.length ? fit : [Math.min(...ivs)]), d = dir === 0 ? (rand() < .5 ? 1 : -1) : dir;
         const room = Math.max(0, span - iv), low = lo + 1 + Math.floor(rand() * (room + 1));   // the lower of the two notes
         const root = d > 0 ? low : low + iv, ans = root + d * iv;
@@ -2035,7 +2083,9 @@ function earRound(mode, {range = null, ivs = [3, 4, 5, 7, 12], dir = 1, key = nu
 }
 // when each call sounds, when its answer window opens and shuts, when the right note comes back: in beats
 function roundTimes(calls) {
-  let at = 1; const t = calls.map(c => { const x = {call: at, open: at + c.call.length + 1}; x.shut = x.open + 4; x.back = x.shut + .25; at = x.back + 1.75; return x; });
+  // a chord lasts two beats; a phrase's window is a beat a note (four at least), and its notes come back at .8 of a beat each
+  let at = 1; const t = calls.map(c => { const x = {call: at, open: at + (c.chords ? c.chords.length * 2 : c.call.length) + 1};
+    x.shut = x.open + Math.max(4, c.answers ? c.answers.length : 0); x.back = x.shut + .25; at = x.back + (c.answers ? c.answers.length * .8 : 0) + 1.75; return x; });
   return {t, len: at};
 }
 // how an answer went: the share of the window's frames within 50 cents of the target's pitch class (any octave)
@@ -2047,13 +2097,13 @@ function answerScore(frames, target) {
 
 /* ---------------------------------------------------------------- the place */
 page('ear', {name: 'Ear', short: 'Ear', icon: 'ear', draw(v, arg) {
-  const st = state('ear', {mode: 'match', ivset: 'common', dir: 1, key: null, set: 'so-mi', first: true});
+  const st = state('ear', {mode: 'match', ivset: 'common', dir: 1, key: null, set: 'so-mi', first: true, qset: 'mm'});
   if (arg && EAR_MODES.some(m => m[0] === arg)) st.mode = arg;
   if (!EAR_MODES.some(m => m[0] === st.mode)) st.mode = 'match';
   const sv = () => keep('ear', st); sv();
   const R = savedRange(), brk = myBreak(), name = EAR_MODES.find(m => m[0] === st.mode)[1];
   const key = st.key || ladderKey(R), set = (LADDER_SETS.find(s => s[0] === st.set) || LADDER_SETS[0])[2];
-  const ivs = (IV_SETS.find(s => s[0] === st.ivset) || IV_SETS[1])[2];
+  const ivs = (IV_SETS.find(s => s[0] === st.ivset) || IV_SETS[1])[2], quals = (CHORD_SETS.find(s => s[0] === st.qset) || CHORD_SETS[0])[2];
 
   v.append(h('h1', {class: 'ph'}, 'Ear'),
     h('div', {class: 'ear-modes', role: 'group', 'aria-label': 'Games'}, EAR_MODES.map(([id, label]) =>
@@ -2074,14 +2124,17 @@ page('ear', {name: 'Ear', short: 'Ear', icon: 'ear', draw(v, arg) {
     seg('Direction', [[1, 'Up'], [-1, 'Down'], [0, 'Both']], st.dir, x => redo('dir', +x)));
   if (st.mode === 'ladder') tools.append(pick('Key', KEYS.map(k => [k, k + ' major']), key, k => redo('key', k)),
     pick('Rungs', LADDER_SETS.map(s => [s[0], s[1]]), st.set, x => redo('set', x)));
-  if (st.mode !== 'match') tools.append(seg('The call', [['1', 'Hear it first'], ['0', 'Find it']], st.first ? '1' : '0', x => redo('first', x === '1')));
+  if (st.mode === 'part') tools.append(pick('Key', KEYS.map(k => [k, k + ' major']), key, k => redo('key', k)));
+  if (st.mode === 'chords') tools.append(seg('Chords', CHORD_SETS.map(s => [s[0], s[1]]), st.qset, x => redo('qset', x)));
+  if (['interval', 'ladder', 'part'].includes(st.mode)) tools.append(seg('The call', [['1', 'Hear it first'], ['0', 'Find it']], st.first ? '1' : '0', x => redo('first', x === '1')));
   if (tools.childNodes.length) v.append(tools);
   if (st.mode === 'ladder') { const doM = ladderDo(R, key), SOL = D.scales[0].solfege;
     v.append(h('div', {class: 'er-rungs', role: 'group', 'aria-label': 'tap a rung to hear it'}, [...MAJ, 12].map((s, i) =>
       h('button', {class: 'rung' + (set.includes(i) ? '' : ' dim'), on: {click: () => hearNote(doM + s, 1)}}, h('b', {}, SOL[i % 7]), h('span', {}, D.keyScales[key][i % 7]))))); }
   v.append(h('p', {class: 'guide'}, EAR_GUIDE[st.mode]));
-  if (!R) v.append(needRange('The calls are set from your range.'));
+  if (!R && st.mode !== 'chords') v.append(needRange('The calls are set from your range.'));
 
+  if (st.mode === 'chords') return chordGame(laneBox, {say, sub, marks: [...dots.children], result, quals, name});
   const span = R || [52, 72], L = lane(laneBox, {lo: span[0] - 3, hi: span[1] + 3, brk}); onLeave(() => L.destroy());
   let un = null; onLeave(() => { if (un) un(); });
 
@@ -2091,37 +2144,77 @@ page('ear', {name: 'Ear', short: 'Ear', icon: 'ear', draw(v, arg) {
     if (!(Mic.ok || await Mic.open())) { msg.textContent = micMessage(Mic.state); onStop(); return; }
     if (!document.contains(laneBox)) { onStop(); return; }
     const calls = earRound(st.mode, {range: R, ivs, dir: st.dir, key, set, first: st.first}), {t, len} = roundTimes(calls), b = 60 / bpm;
-    const frames = calls.map(() => []), marks = [...dots.children]; let hits = 0, graded = 0;
+    const frames = calls.map(() => []), slots = calls.map(c => c.answers ? c.answers.map(() => []) : null), marks = [...dots.children]; let hits = 0, graded = 0;
     marks.forEach(d => d.className = '');
     L.setTargets(calls.flatMap((c, i) => [...c.call.map((m, j) => ({m, at: (t[i].call + j) * b, dur: b * .9, other: true})),
-      {m: c.answer, at: t[i].open * b, dur: 4 * b}]), .08);
+      ...(c.under != null ? [{m: c.under, at: t[i].open * b, dur: 4 * b, other: true}] : []),
+      ...(c.answers ? c.answers.map((m, j) => ({m, at: (t[i].open + j) * b, dur: b * .9})) : [{m: c.answer, at: t[i].open * b, dur: 4 * b}])]), .08);
     window.__round = {calls, t, b, t0: performance.now() + 80};          // for the smoke test's singer
     if (un) un();
     un = Mic.onFrame(fr => { L.push(fr.midi); const now = L.now();
-      const i = t.findIndex(x => now >= x.open * b && now < x.shut * b); if (i >= 0) frames[i].push(fr.midi); });
+      const i = t.findIndex(x => now >= x.open * b && now < x.shut * b); if (i < 0) return;
+      frames[i].push(fr.midi); if (slots[i]) { const j = Math.floor(now / b - t[i].open); if (slots[i][j]) slots[i][j].push(fr.midi); } });
     const ev = [];
     calls.forEach((c, i) => {
       ev.push({at: t[i].call * b, ui: () => { marks.forEach((d, j) => d.classList.toggle('now', j === i)); say.textContent = c.say; sub.textContent = `Call ${i + 1} of ${ROUND_N} · listen`; }});
       c.call.forEach((m, j) => ev.push({at: (t[i].call + j) * b, fn: tt => sing(m, tt, b * .9)}));
+      (c.chords || []).forEach((ms, j) => ev.push({at: (t[i].call + j * 2) * b, fn: tt => piano(ms, tt, .2)}));
+      if (c.under != null) ev.push({at: t[i].open * b, fn: tt => sing(c.under, tt, 4 * b, {gain: .16})});      // the melody keeps sounding under your part
       ev.push({at: (t[i].open - 1) * b, fn: tt => click(tt, false)});
       ev.push({at: t[i].open * b, fn: tt => click(tt, true), ui: () => { sub.textContent = 'Your turn: sing'; }});
-      ev.push({at: t[i].back * b, fn: tt => sing(c.answer, tt, b * 1.2, {gain: .2}), ui: () => {
+      if (c.answers) ev.push({at: t[i].back * b, fn: tt => c.answers.forEach((m, j) => sing(m, tt + j * .8 * b, b * .7, {gain: .2})), ui: () => {
+        const r = echoScore(slots[i], c.answers); graded++; if (r.hit) hits++;
+        marks[i].className = r.hit ? 'hit' : 'miss'; sub.textContent = `${r.hits} of ${c.answers.length} notes` + (c.song ? ` · ${c.song}` : ''); }});
+      else ev.push({at: t[i].back * b, fn: tt => sing(c.answer, tt, b * 1.2, {gain: .2}), ui: () => {
         const r = answerScore(frames[i], c.answer); graded++; if (r.hit) hits++;
-        marks[i].className = r.hit ? 'hit' : 'miss'; sub.textContent = r.hit ? `On it: ${midiName(c.answer)}` : `It was ${midiName(c.answer)}`; }});
+        const nm = st.mode === 'part' ? `${D.scales[0].solfege[c.rung]}, ${midiName(c.answer)}` : midiName(c.answer);
+        marks[i].className = r.hit ? 'hit' : 'miss'; sub.textContent = r.hit ? `On it: ${nm}` : `It was ${nm}`; }});
     });
     ev.push({at: len * b, ui: () => {}});
     const finish = () => { if (un) { un(); un = null; }
       if (!document.contains(result)) return;
       marks.forEach(d => d.classList.remove('now'));
-      if (graded === ROUND_N) { markDay(); const bb = store.get('ear.best', {}) || {}, was = bb[st.mode];
-        if (was == null || hits > was) { bb[st.mode] = hits; store.set('ear.best', bb); }
-        say.textContent = `${hits} of ${ROUND_N}`; sub.textContent = hits >= 8 ? 'A strong round. Press play for another.' : 'Press play for another round.';
-        result.textContent = `Best round: ${Math.max(hits, was || 0)} of ${ROUND_N}.`; }
+      if (graded === ROUND_N) roundEnd(st.mode, hits, {say, sub, result});
       else { say.textContent = 'Stopped'; sub.textContent = `${hits} of ${graded} so far`; }
       onStop(); };
     Seq.run(ev, 0, finish);
   }});
 }});
+
+// the end of a full round: the day counts, the best is kept and said
+function roundEnd(mode, hits, {say, sub, result}) {
+  markDay(); const bb = store.get('ear.best', {}) || {}, was = bb[mode];
+  if (was == null || hits > was) { bb[mode] = hits; store.set('ear.best', bb); }
+  say.textContent = `${hits} of ${ROUND_N}`; sub.textContent = hits >= 8 ? 'A strong round. Press play for another.' : 'Press play for another round.';
+  result.textContent = `Best round: ${Math.max(hits, was || 0)} of ${ROUND_N}.`;
+}
+
+// Major or minor: no microphone. A chord, then you tap its colour; the next chord comes a moment after the answer.
+function chordGame(box, {say, sub, marks, result, quals, name}) {
+  box.classList.add('er-taps');
+  const btns = quals.map(q => h('button', {class: 'btn ghost er-tap', 'data-q': q, disabled: true}, QUAL_SAY[q]));
+  box.append(h('div', {class: 'row er-tap-row'}, btns));
+  let run = null; onLeave(() => run && run.stop());
+  offer({label: `${name} · ${ROUND_N} chords`, play: (bpm, onStop) => {
+    if (run) run.stop();
+    Seq.stop(); const me = () => run && run.stop(); Seq.onstop = me;      // the dock's Stop (Seq.stop) ends the round too
+    const calls = earRound('chords', {quals}); let i = 0, hits = 0, timer = 0, stopped = false;
+    marks.forEach(d => d.className = ''); result.textContent = '';
+    const ask = () => { if (stopped) return; const c = calls[i];
+      marks.forEach((d, j) => d.classList.toggle('now', j === i)); say.textContent = c.say; sub.textContent = `Chord ${i + 1} of ${ROUND_N}`;
+      audio(); piano(c.chords[0], A.ctx.currentTime + .05, .22);
+      btns.forEach(b => { b.disabled = false; b.classList.remove('hit', 'miss'); }); };
+    const answer = q => { if (stopped || btns[0].disabled) return; const c = calls[i], ok = q === c.answer;
+      btns.forEach(b => { b.disabled = true; if (b.dataset.q === c.answer) b.classList.add('hit'); else if (b.dataset.q === q) b.classList.add('miss'); });
+      if (ok) hits++; marks[i].className = ok ? 'hit' : 'miss'; sub.textContent = ok ? `Yes: ${QUAL_SAY[c.answer].toLowerCase()}` : `It was ${QUAL_SAY[c.answer].toLowerCase()}`;
+      i++; timer = setTimeout(() => { if (i < ROUND_N) ask(); else { finish(); roundEnd('chords', hits, {say, sub, result}); } }, 1300); };
+    const finish = () => { stopped = true; clearTimeout(timer); if (Seq.onstop === me) Seq.onstop = null; marks.forEach(d => d.classList.remove('now')); btns.forEach(b => b.disabled = true); run = null; onStop(); };
+    btns.forEach(b => b.onclick = () => answer(b.dataset.q));
+    run = {calls, stop() { if (stopped) return; finish(); say.textContent = 'Stopped'; sub.textContent = `${hits} of ${i} so far`; }, answer};
+    window.__chords = run;                                                  // for the smoke test's tapper
+    ask();
+  }});
+}
 
 /* ---- p_warm.js ---- */
 /* ================================================================ Grow: the sessions (home), Meditation, the exercises with the Mirror
