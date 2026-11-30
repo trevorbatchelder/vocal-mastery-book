@@ -264,6 +264,10 @@ svg.rangecol{display:block;width:100%;height:100%}
 .wx-name{font:400 34px/1.05 var(--display);margin:0}
 .wx-sub,.wx-hint{margin:0;color:var(--ink2);font-size:15px}
 .wx-fig svg{width:100%;height:140px;display:block}
+.wx-play #wx-go{min-width:96px}
+.wx-tempo{display:inline-flex;align-items:center;gap:6px;color:var(--ink2);font-size:15px}
+.wx-tempo .btn{padding:6px 8px;line-height:0}
+.wx-bpm{font-variant-numeric:tabular-nums;min-width:2.2em;text-align:right;color:var(--ink)}
 .wx-lane{height:230px;padding:8px;overflow:hidden}
 .wx-card{min-width:0}
 .warm-breath{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -1645,6 +1649,14 @@ function setBpm(n) {
   const o = $('#dock .dock-bpm'); if (o) o.textContent = M.bpm;
   dockStop();                                       // a new tempo stops the player; the next Play uses it
 }
+// the same player on the page itself, for the places with no dock (Grow, Songs): Play/Stop at the dock's tempo
+function playButton(text, play, id) {
+  const btn = h('button', {class: 'btn acc', id}, text); let on = false;
+  const show = x => { on = x; btn.textContent = x ? 'Stop' : text; };
+  btn.addEventListener('click', () => { if (on) { Seq.stop(); show(false); return; } audio(); show(true); play(M.bpm, () => show(false), () => {}); });
+  onLeave(() => { if (on) Seq.stop(); });
+  return btn;
+}
 function offer(f) {
   dockStop(); offered = f || null;
   const dock = $('#dock'); if (!dock) return;
@@ -2259,7 +2271,7 @@ function chordGame(box, {say, sub, marks, result, quals, name}) {
 
 /* ---- p_warm.js ---- */
 /* ================================================================ Grow: the sessions (home), Meditation, the exercises with the Mirror
-   Opens on Sessions with Daily in the dock: play runs it right here (#warm/session:<plan>, #warm/handsfree[:<plan>]). Meditation holds
+   No dock here: Grow plays on the page. Opens on Sessions with Daily at the top: its ring runs it right here (#warm/session:<plan>, #warm/handsfree[:<plan>]). Meditation holds
    the morning chant path and the sits before singing (chant.js). Exercises: the Mirror, breath support (#warm/br:<id> on the ring),
    and every vocalise, each opening on its How-to card beside the pitch lane. The grit set (Distortion) is not here. */
 const WARM_TABS = [['sessions', 'Sessions'], ['meditation', 'Meditation'], ['exercises', 'Exercises']];
@@ -2351,7 +2363,9 @@ function drawExercise(v, ex) {
     h('button', {class: 'linkbtn wx-back', on: {click: () => go('warm', 'exercises')}}, '‹ All exercises'),
     h('h2', {class: 'wx-name'}, ex.name),
     h('p', {class: 'wx-sub'}, `${ex.cat} · on “${ex.syl}” · from ${midiName(start)}` + (climb ? `, climbing ${climb} half steps` : '')),
-    fig, laneBox, h('p', {class: 'wx-hint'}, 'Press play below: the book sings it and climbs. Press Listen on the card to see your own line.'),
+    fig, laneBox);
+  const playRow = h('div', {class: 'row wx-play'});
+  main.append(playRow, h('p', {class: 'wx-hint'}, 'Play: the book sings it and climbs. Press Listen on the card to see your own line.'),
     R ? null : needRange('Each exercise starts from your range.'));
   let L = null;
   const card = howTo(ex.id, {start, onFrame: fr => L && L.push(fr.midi)});
@@ -2362,7 +2376,18 @@ function drawExercise(v, ex) {
     if (i === -1 && root != null) { const b = 60 / M.bpm; let t = L.now() + b * .6;
       L.setTargets(ex.semis.map((s, j) => { const x = {m: root + s, at: t, dur: ex.beats[j] * b * (ex.legato ? .96 : .4)}; t += ex.beats[j] * b; return x; })); }
   };
-  offer({label: `${ex.name} · from ${midiName(start)}`, play: exercisePlayer(ex, start, climb, onStep)});
+  // Grow plays on the page, not in the dock: Play/Stop and the tempo sit under the lane
+  const player = exercisePlayer(ex, start, climb, onStep); let playing = false;
+  const btn = h('button', {class: 'btn acc', id: 'wx-go'}, 'Play'), bpmOut = h('output', {class: 'wx-bpm'}, String(M.bpm));
+  const show = on => { playing = on; btn.textContent = on ? 'Stop' : 'Play'; };
+  const stop = () => { if (playing) { Seq.stop(); show(false); } };
+  btn.addEventListener('click', () => { if (playing) return stop(); audio(); show(true); player(M.bpm, () => show(false), () => {}); });
+  const tempo = d => { stop(); M.bpm = clampBpm(M.bpm + d); store.set('metro', {bpm: M.bpm, beats: M.beats}); bpmOut.textContent = M.bpm; };
+  playRow.append(btn, h('span', {class: 'wx-tempo', role: 'group', 'aria-label': 'tempo'},
+    h('button', {class: 'btn ghost small wx-slower', 'aria-label': 'slower', html: DOCK_ICON.minus, on: {click: () => tempo(-4)}}),
+    bpmOut, h('small', {}, 'bpm'),
+    h('button', {class: 'btn ghost small wx-faster', 'aria-label': 'faster', html: DOCK_ICON.plus, on: {click: () => tempo(4)}})));
+  onLeave(stop);
 }
 
 // one breath on the ring: support drills come from Exercises, calm breaths from Meditation, and go back there
@@ -2380,7 +2405,7 @@ function drawBreath(v, br) {
     h('div', {class: 'card'}, howTo(br.id))));
 }
 
-// the sessions: the one in the dock sits open at the top (Daily until you pick another), the rest folded until you open them
+// the sessions: your main one sits open at the top (Daily until you pick another), the rest folded until you open them
 function drawSessions(v) {
   const st = state('warmsess', {id: 'daily'}), cur = PLAN_OF(PLAN_OF(st.id).kind === 'med' ? 'daily' : st.id), done = doneToday();
   const mins = p => `${Math.floor(p.total / 60)} min`;
@@ -2397,9 +2422,8 @@ function drawSessions(v) {
     h('summary', {class: 'sess-head'}, h('h2', {}, p.name), h('span', {class: 'sess-min'}, mins(p))),
     h('p', {}, p.blurb), steps(p),
     h('div', {class: 'row'}, h('button', {class: 'btn acc sess-start', on: {click: () => go('warm', 'session:' + p.id)}}, 'Start'),
-      h('button', {class: 'btn ghost sess-pick', on: {click: () => choose(p.id)}}, 'Put it in the player'))));
+      h('button', {class: 'btn ghost sess-pick', on: {click: () => choose(p.id)}}, 'Put it at the top'))));
   v.append(hero, h('div', {class: 'sess-list'}, rest));
-  offer({label: `${cur.name} · ${mins(cur)}`, play: () => go('warm', 'session:' + cur.id)});
 }
 
 // Meditation: the morning chant at the furthest open stage, the sits before singing, calm breath, and the path
@@ -2429,7 +2453,6 @@ function drawMeditation(v) {
           h('i', {}, String(p.stage)), h('b', {}, p.name), h('span', {}, note)),
         locked && stageOpenable(p) ? h('button', {class: 'linkbtn med-open', on: {click: () => run(p)}}, 'Open it now') : null);
     }))));
-  offer({label: `${cur.name} · ${mins(cur)}`, play: () => run(cur)});
 }
 
 function drawMirror(v) {
@@ -4498,13 +4521,15 @@ function drawKeysView(v, st, save) {
   const cards = rows.map(r => h('button', {on: {click: e => { hearChord(chordMidi(K, r)); const c = e.currentTarget; c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 300); }}},
     h('span', {class: 'nm'}, r.name), h('span', {class: 'rn'}, r.roman), h('span', {class: 'ns'}, r.notes.join(' '))));
   const minor = row[2].slice(0, -1) + ' minor';
-  v.append(h('div', {class: 'card'}, h('div', {class: 'k'}, 'The circle of fifths'), cof),
-    h('div', {class: 'card'}, h('div', {class: 'k'}, `The chords in ${K} major`), h('div', {class: 'sk-chords'}, cards),
-      h('p', {class: 'muted sk-rel'}, `Its relative minor, ${minor}, uses the same seven chords; its home chord is the vi.`)));
-  offer({label: `I–IV–V–I in ${K}`, play: (bpm, onStop, onBeat) => { const b = 60 / bpm, ev = [];
+  // Songs has no dock: the I–IV–V–I plays from its own button under the chords
+  const cadence = playButton(`Play I–IV–V–I in ${K}`, (bpm, onStop, onBeat) => { const b = 60 / bpm, ev = [];
     [0, 3, 4, 0].forEach((d, i) => { for (let k = 0; k < 4; k++) ev.push({at: (i * 4 + k) * b, fn: t => { click(t, k === 0); if (k === 0) chordMidi(K, rows[d]).forEach(m => sing(m, t, b * 3.8, {gain: .18})); },
       ui: () => { onBeat(k); cards.forEach((c, j) => c.classList.toggle('on', j === d)); }}); });
-    Seq.run(ev, 16 * b, () => { cards.forEach(c => c.classList.remove('on')); onStop(); }); }});
+    Seq.run(ev, 16 * b, () => { cards.forEach(c => c.classList.remove('on')); onStop(); }); }, 'sk-cadence');
+  v.append(h('div', {class: 'card'}, h('div', {class: 'k'}, 'The circle of fifths'), cof),
+    h('div', {class: 'card'}, h('div', {class: 'k'}, `The chords in ${K} major`), h('div', {class: 'sk-chords'}, cards),
+      h('div', {class: 'row'}, cadence),
+      h('p', {class: 'muted sk-rel'}, `Its relative minor, ${minor}, uses the same seven chords; its home chord is the vi.`)));
 }
 
 /* ---- memos.js ---- */
@@ -4664,17 +4689,17 @@ function drawSong(box, song, memos, songs) {
   if (looseOnes.length) box.append(h('div', {class: 'memo-add'}, pick('Add a loose memo', [['', 'Choose a memo'], ...looseOnes.map(m => [m.id, `${memoLabel(m)} · ${memoLen(m.secs)}`])], '', async id => {
     const m = looseOnes.find(x => x.id === id); if (!m) return; m.song = song.id; song.order = [...parts.map(p => p.id), m.id];
     await MemoDB.saveMemo(m); await MemoDB.saveSong(song); go(); }, 'memo-addloose')));
-  if (parts.length) box.append(h('div', {class: 'row memo-actions'},
-    h('button', {class: 'btn ghost small', id: 'memo-share', on: {click: () => memoShare(memoFiles(parts, song.name), song.name)}}, 'Save to Files')));
-  dragOrder(list, async order => { song.order = order; await MemoDB.saveSong(song); });
-  // Play all in the dock: the parts back to back, the one playing lit
-  if (parts.length) offer({label: `${song.name} · ${memoLen(secs)}`, play: (bpm, onStop) => {
+  // Play all (Songs has no dock): the parts back to back, the one playing lit
+  const playAll = playButton('Play all', (bpm, onStop) => {
     Seq.stop(); const rows = () => [...list.querySelectorAll('.memo-row')];
-    let run = null; const me = () => run && run.stop(); Seq.onstop = me;               // the dock's Stop (Seq.stop) ends it
+    let run = null; const me = () => run && run.stop(); Seq.onstop = me;               // Stop (Seq.stop) ends it
     const order = rows().map(r => r.dataset.id), now = order.map(id => parts.find(p => p.id === id)).filter(Boolean);
     playParts(now, {onPart: i => rows().forEach((r, j) => r.classList.toggle('playing', j === i)),
       onDone: () => { rows().forEach(r => r.classList.remove('playing')); if (Seq.onstop === me) Seq.onstop = null; onStop(); }}).then(r => { run = r; window.__memoRun = r; });
-  }});
+  }, 'memo-playall');
+  if (parts.length) box.append(h('div', {class: 'row memo-actions'}, playAll,
+    h('button', {class: 'btn ghost small', id: 'memo-share', on: {click: () => memoShare(memoFiles(parts, song.name), song.name)}}, 'Save to Files')));
+  dragOrder(list, async order => { song.order = order; await MemoDB.saveSong(song); });
 }
 
 // one memo: play, its label and tags, and its options folded under ⋯
