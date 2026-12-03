@@ -1438,6 +1438,8 @@ function technique({mod = null, hf = null, slide: sl = null, rms = 0, midi = nul
 }
 
 /* ---------------------------------------------------------------- the stream */
+// iOS: the audio session must allow recording while the mic is open, and goes back to playback (sound with the silent switch on) after
+function micSession(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
 const Mic = { state: 'off', get ok() { return this.state === 'on'; }, _subs: [], _s: null,
   get recording() { const S = this._s; return !!(S && S.rec && S.rec.state === 'recording'); },
   open() {                                          // a second tap while the first is still asking shares its answer
@@ -1449,9 +1451,10 @@ const Mic = { state: 'off', get ok() { return this.state === 'on'; }, _subs: [],
     const md = navigator.mediaDevices;
     if (!md || !md.getUserMedia) { this.state = 'insecure'; return false; }
     try { audio(); } catch (e) {}                   // inside the tap, before the permission prompt: iOS only starts sound from a gesture
+    micSession('play-and-record');                  // audio() leaves iOS on 'playback', which hands the page a silent microphone
     let stream;
     try { stream = await md.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); }
-    catch (e) { this.state = ({NotAllowedError: 'denied', SecurityError: 'denied', NotFoundError: 'nomic', OverconstrainedError: 'nomic'})[e && e.name] || 'error'; return false; }
+    catch (e) { micSession('playback'); this.state = ({NotAllowedError: 'denied', SecurityError: 'denied', NotFoundError: 'nomic', OverconstrainedError: 'nomic'})[e && e.name] || 'error'; return false; }
     try {
       const ctx = audio(), src = ctx.createMediaStreamSource(stream);
       const anP = ctx.createAnalyser(); anP.fftSize = 2048; src.connect(anP);              // pitch and spectrum, every frame
@@ -1474,13 +1477,13 @@ const Mic = { state: 'off', get ok() { return this.state === 'on'; }, _subs: [],
       this.state = 'on'; loop();
       tunerStop = () => Mic.stop();                 // the reused pages stop "the tuner" by this name
       return true;
-    } catch (e) { stream.getTracks().forEach(t => t.stop()); this.state = 'error'; return false; }
+    } catch (e) { stream.getTracks().forEach(t => t.stop()); micSession('playback'); this.state = 'error'; return false; }
   },
   stop() {
     const S = this._s; this._s = null; this._subs = [];
     if (S) { cancelAnimationFrame(S.raf);
       if (S.rec && S.rec.state !== 'inactive') { S.rec.ondataavailable = null; S.rec.onstop = null; try { S.rec.stop(); } catch (e) {} }   // an unfinished take is dropped
-      S.stream.getTracks().forEach(t => t.stop()); try { S.src.disconnect(); } catch (e) {} }
+      S.stream.getTracks().forEach(t => t.stop()); try { S.src.disconnect(); } catch (e) {} micSession('playback'); }
     if (this.state === 'on') this.state = 'off';
     if (tunerStop) tunerStop = null;
   },
