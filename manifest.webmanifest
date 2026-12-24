@@ -4,7 +4,7 @@
  "id": ".",
  "start_url": ".",
  "lang": "en",
- "description": "A singing method that listens: a daily warm-up set in your own range, pitch and ear work, harmony to sing against, and songs moved into your keys.",
+ "description": "A daily practice for the voice: the exercises set in your own range, the morning chant and breath, a song for two, and memos kept as songs.",
  "display": "standalone",
  "orientation": "any",
  "categories": [
@@ -27,20 +27,20 @@
  ],
  "shortcuts": [
   {
-   "name": "Today",
-   "url": "./#today"
-  },
-  {
-   "name": "Warm Up",
+   "name": "Voice",
    "url": "./#warm"
   },
   {
-   "name": "Ear & Pitch",
-   "url": "./#ear"
+   "name": "Breathe",
+   "url": "./#breathe"
   },
   {
-   "name": "Sing Together",
+   "name": "Together",
    "url": "./#together"
+  },
+  {
+   "name": "Create",
+   "url": "./#songs"
   }
  ]
 }
