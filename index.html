@@ -658,7 +658,6 @@ details.sess:not([open]){gap:0}
 .varcs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 2px;max-width:100%}
 .varcs button{padding:6px 7px;border-radius:999px;font-size:14px;color:var(--mute);white-space:nowrap}
 .varcs button.done{color:var(--rose)}
-.vpills{justify-content:center;margin-top:4px}
 .week{display:flex;gap:8px;margin-top:8px}
 .week i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mute);opacity:.6}
 .week i.on{background:var(--rose);border-color:var(--rose);opacity:1}
@@ -829,6 +828,7 @@ details.sess:not([open]){gap:0}
   <div class="tools">
     <span class="streak singer" id="singer-name" hidden></span>
     <span class="streak" id="streak" hidden></span>
+    <button class="iconbtn" id="mirbtn" aria-label="Mirror" hidden></button>
     <button class="iconbtn" id="hfbtn" aria-label="Hands-free" hidden></button>
     <button class="iconbtn" id="voicebtn" aria-label="My Voice"></button>
     <button class="iconbtn" id="themebtn" aria-label="Dawn or Dusk"></button>
@@ -881,7 +881,7 @@ function go(id, arg) {
     if (typeof Mic !== 'undefined' && Mic.state === 'on') Mic.stop(); }
   if (typeof offer === 'function') offer(null);
   if (typeof closeSheet === 'function') closeSheet();
-  handsfree(null);
+  handsfree(null); topMirror(false);
   current = p.id; currentArg = arg;
   const hash = '#' + p.id + (arg != null ? '/' + encodeURIComponent(arg) : '');
   if (location.hash !== hash) try { history.replaceState(null, '', hash); } catch (e) {}
@@ -895,6 +895,7 @@ function go(id, arg) {
 // Hands-free lives in the top bar, beside the person button: a page whose ring holds a session hands it what to run; every other page leaves it hidden
 let handsfreeRun = null;
 function handsfree(fn) { handsfreeRun = fn || null; const b = $('#hfbtn'); if (b) b.hidden = !handsfreeRun; }
+function topMirror(on) { const b = $('#mirbtn'); if (b) b.hidden = !on; }             // the Mirror's button, shown on Voice
 // true while a place is drawn from the address (a load, a reload, a restored tab): no tap came with it, so nothing may start sound
 let fromAddress = false;
 function route() {
@@ -920,6 +921,7 @@ const ICON = {
   search: svgI('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>'),
   today: svgI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'),
   breathe: svgI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'),
+  mirror: svgI('<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'),
   headphones: svgI('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>'),
   dots: svgI('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', true),
   warm: svgI('<path d="M3 15c2.5 0 2.5-6 5-6s2.5 6 5 6 2.5-6 5-6 2.5 3 3 3"/>'),
@@ -955,6 +957,7 @@ function start() {
     tabs.append(h('button', {'data-id': p.id, on: {click: () => go(p.id)}}, h('span', {class: 'ti', html: ICON[p.icon] || ''}), h('span', {class: 'tl'}, p.name), h('span', {class: 'ts'}, p.short || p.name))));
   $('#brand').addEventListener('click', () => go('warm'));
   $('#themebtn').addEventListener('click', () => theme());
+  $('#mirbtn').innerHTML = ICON.mirror; $('#mirbtn').addEventListener('click', () => openMirror());
   $('#hfbtn').innerHTML = ICON.headphones; $('#hfbtn').addEventListener('click', () => handsfreeRun && handsfreeRun());
   $('#voicebtn').innerHTML = ICON.voice;
   $('#voicebtn').addEventListener('click', () => go('me'));
@@ -2163,7 +2166,7 @@ const RANGE_MIN = 5;                                      // a range is at least
    One ring. Its rim is today's session as arcs (D.sessions[].arcs: breath, body, closed sounds …), each as long as its share
    of the session and thick once its steps are done today; the middle starts the session (#warm/session:<plan>, #warm/handsfree:<plan>).
    The ring picks the session (voicePlan); the title is the picker. A step is reached from its arc: a vocalise opens on its How-to
-   card beside the pitch lane (#warm/<id>), a loosening drill on its card (#warm/how:<id>), a breath in Breathe. The Mirror is a sheet.
+   card beside the pitch lane (#warm/<id>), a loosening drill on its card (#warm/how:<id>), a breath in Breathe. The Mirror is a sheet, opened from the top bar.
    Hands-free is the headphones in the top bar (base.js handsfree). No sentences here: labels, and a session's one line in the picker. */
 const MID_RANGE = [52, 72];
 const VOICE_PLANS = ['daily', 'quick', 'full', 'break', 'agility', 'support', 'tone', 'easy'];   // the sessions the title offers, in this order
@@ -2284,9 +2287,8 @@ function drawVoice(v) {
     class: a.steps.every(k => done[cur.steps[k].id]) ? 'done' : '', on: {click: () => arcSheet(cur, a)}}, a.name)));
   v.append(h('section', {class: 'vhome', 'data-id': cur.id},
     h('div', {class: 'vring'}, rim, begin), title, h('div', {class: 'vmin', id: 'sess-min'}, planMins(cur)), arcs,
-    h('div', {class: 'row vpills'}, h('button', {class: 'btn ghost small', id: 'sess-mirror', on: {click: openMirror}}, 'Mirror')),
     weekDots()));
-  handsfree(() => go('warm', 'handsfree:' + cur.id));
+  handsfree(() => go('warm', 'handsfree:' + cur.id)); topMirror(true);
 }
 
 // one vocalise: its picture and lane with Play and the tempo, beside its How-to card
