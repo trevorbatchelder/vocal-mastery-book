@@ -829,6 +829,7 @@ details.sess:not([open]){gap:0}
   <div class="tools">
     <span class="streak singer" id="singer-name" hidden></span>
     <span class="streak" id="streak" hidden></span>
+    <button class="iconbtn" id="hfbtn" aria-label="Hands-free" hidden></button>
     <button class="iconbtn" id="voicebtn" aria-label="My Voice"></button>
     <button class="iconbtn" id="themebtn" aria-label="Dawn or Dusk"></button>
   </div>
@@ -880,6 +881,7 @@ function go(id, arg) {
     if (typeof Mic !== 'undefined' && Mic.state === 'on') Mic.stop(); }
   if (typeof offer === 'function') offer(null);
   if (typeof closeSheet === 'function') closeSheet();
+  handsfree(null);
   current = p.id; currentArg = arg;
   const hash = '#' + p.id + (arg != null ? '/' + encodeURIComponent(arg) : '');
   if (location.hash !== hash) try { history.replaceState(null, '', hash); } catch (e) {}
@@ -890,6 +892,9 @@ function go(id, arg) {
     v.append(h('div', {class: 'card'}, h('h2', {}, 'This page hit a snag.'), h('p', {}, 'The other places are fine.'))); }
   main.scrollTop = 0;
 }
+// Hands-free lives in the top bar, beside the person button: a page whose ring holds a session hands it what to run; every other page leaves it hidden
+let handsfreeRun = null;
+function handsfree(fn) { handsfreeRun = fn || null; const b = $('#hfbtn'); if (b) b.hidden = !handsfreeRun; }
 // true while a place is drawn from the address (a load, a reload, a restored tab): no tap came with it, so nothing may start sound
 let fromAddress = false;
 function route() {
@@ -915,6 +920,7 @@ const ICON = {
   search: svgI('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>'),
   today: svgI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'),
   breathe: svgI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'),
+  headphones: svgI('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>'),
   dots: svgI('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', true),
   warm: svgI('<path d="M3 15c2.5 0 2.5-6 5-6s2.5 6 5 6 2.5-6 5-6 2.5 3 3 3"/>'),
   ear: svgI('<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6"/><path d="M10 9.5a2 2 0 0 1 4 0"/>'),
@@ -949,6 +955,7 @@ function start() {
     tabs.append(h('button', {'data-id': p.id, on: {click: () => go(p.id)}}, h('span', {class: 'ti', html: ICON[p.icon] || ''}), h('span', {class: 'tl'}, p.name), h('span', {class: 'ts'}, p.short || p.name))));
   $('#brand').addEventListener('click', () => go('warm'));
   $('#themebtn').addEventListener('click', () => theme());
+  $('#hfbtn').innerHTML = ICON.headphones; $('#hfbtn').addEventListener('click', () => handsfreeRun && handsfreeRun());
   $('#voicebtn').innerHTML = ICON.voice;
   $('#voicebtn').addEventListener('click', () => go('me'));
   theme(store.get('theme', 'dawn'));
@@ -2157,8 +2164,7 @@ const RANGE_MIN = 5;                                      // a range is at least
    of the session and thick once its steps are done today; the middle starts the session (#warm/session:<plan>, #warm/handsfree:<plan>).
    The ring picks the session (voicePlan); the title is the picker. A step is reached from its arc: a vocalise opens on its How-to
    card beside the pitch lane (#warm/<id>), a loosening drill on its card (#warm/how:<id>), a breath in Breathe. The Mirror is a sheet.
-   No sentences here: labels, and a session's one line in the picker. */
-ICON.headphones = svgI('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>');
+   Hands-free is the headphones in the top bar (base.js handsfree). No sentences here: labels, and a session's one line in the picker. */
 const MID_RANGE = [52, 72];
 const VOICE_PLANS = ['daily', 'quick', 'full', 'break', 'agility', 'support', 'tone', 'easy'];   // the sessions the title offers, in this order
 const VOICE_FOCUS = ['break', 'agility', 'support', 'tone'];                                     // the focus sessions the ring turns through
@@ -2278,10 +2284,9 @@ function drawVoice(v) {
     class: a.steps.every(k => done[cur.steps[k].id]) ? 'done' : '', on: {click: () => arcSheet(cur, a)}}, a.name)));
   v.append(h('section', {class: 'vhome', 'data-id': cur.id},
     h('div', {class: 'vring'}, rim, begin), title, h('div', {class: 'vmin', id: 'sess-min'}, planMins(cur)), arcs,
-    h('div', {class: 'row vpills'},
-      h('button', {class: 'btn ghost small', id: 'sess-hf', on: {click: () => go('warm', 'handsfree:' + cur.id)}}, h('span', {html: ICON.headphones}), 'Hands-free'),
-      h('button', {class: 'btn ghost small', id: 'sess-mirror', on: {click: openMirror}}, 'Mirror')),
+    h('div', {class: 'row vpills'}, h('button', {class: 'btn ghost small', id: 'sess-mirror', on: {click: openMirror}}, 'Mirror')),
     weekDots()));
+  handsfree(() => go('warm', 'handsfree:' + cur.id));
 }
 
 // one vocalise: its picture and lane with Play and the tempo, beside its How-to card
@@ -4230,16 +4235,25 @@ const chantMornings = () => new Set(STAGES.flatMap(p => chantDays()[p.id] || [])
 
 /* ---- p_breathe.js ---- */
 /* ================================================================ Breathe: the morning chant, and the breath and stillness beside it
-   One ring: the chant at the furthest stage open (chant.js: a stage opens after three days of the one before), four dots for the
-   path, the title the picker (any stage that can be opened; the mantra waits for recorded calls). Under it, a row of the short
-   sits (Arrive, Settle & hum) and every breath (calm ones and the support drills), each run on a ring with a clock.
+   One ring and one menu. The ring holds the chant at the furthest stage open (chant.js: a stage opens after three days of the
+   one before) until you choose something else; the title is the menu of everything here: the chant's stages (the mantra waits
+   for recorded calls), the sits (Arrive, Settle & hum) and every breath (calm ones, then the support drills). A choice goes on
+   the ring and holds for the day. Tap the ring to begin: a chant or a sit runs as a session, a breath on its own ring.
+   Hands-free is the headphones in the top bar, shown while the ring holds a session.
    #breathe/session:<plan>, #breathe/handsfree:<plan>, #breathe/br:<id>. No sentences here. */
-
-// the chant the ring offers: the furthest open stage, or the one you chose from the title today
-function breathePlan() {
-  const p = store.get('breathe.pick', null), far = STAGES.find(s => s.stage === chantStage());
-  const mine = p && typeof p === 'object' && p.day === today() ? STAGES.find(s => s.id === p.id && stageOpenable(s)) : null;
-  return mine || far;
+const breathSecs = b => b.phases.reduce((a, p) => a + p[1], 0) * b.rounds;
+const lenWords = secs => secs >= 60 ? `${Math.floor(secs / 60)} min` : `${secs} s`;   // the minutes a plan promises (the export floors them too)
+// everything the menu offers, in its three groups
+function breatheMenu() {
+  return [{group: 'Chant', items: STAGES.map(p => ({id: p.id, name: p.name, secs: p.total, line: p.blurb, kind: 'chant', off: !stageOpenable(p), plan: p}))},
+          {group: 'Sit', items: MED.filter(p => !p.stage).map(p => ({id: p.id, name: p.name, secs: p.total, line: p.blurb, kind: 'sit', plan: p}))},
+          {group: 'Breath', items: [...D.breath.filter(b => b.calm), ...D.breath.filter(b => !b.calm)].map(b => ({id: b.id, name: b.name, secs: breathSecs(b), kind: 'breath'}))}];
+}
+// what the ring holds: the furthest open chant, or what you chose from the menu today
+function breatheItem() {
+  const all = breatheMenu().flatMap(g => g.items), p = store.get('breathe.pick', null);
+  const mine = p && typeof p === 'object' && p.day === today() ? all.find(x => x.id === p.id && !x.off) : null;
+  return mine || all.find(x => x.kind === 'chant' && x.plan.stage === chantStage());
 }
 
 page('breathe', {name: 'Breathe', short: 'Breathe', icon: 'breathe', draw(v, arg) {
@@ -4253,19 +4267,18 @@ page('breathe', {name: 'Breathe', short: 'Breathe', icon: 'breathe', draw(v, arg
 }});
 
 function drawBreathe(v) {
-  const cur = breathePlan(), far = chantStage(), ring = idleRing();
+  const cur = breatheItem(), far = chantStage(), ring = idleRing(), session = cur.kind !== 'breath';
+  const begin = () => go('breathe', (session ? 'session:' : 'br:') + cur.id);
   const title = h('button', {class: 'vtitle', id: 'med-title', 'aria-haspopup': 'dialog', on: {click: () =>
-    pickSheet('Chant', STAGES.map(p => ({id: p.id, name: p.name, side: planMins(p), line: p.blurb, on: p.id === cur.id, disabled: !stageOpenable(p)})),
+    pickSheet('Breathe', breatheMenu().flatMap(g => [{group: g.group}, ...g.items.map(x => ({id: x.id, name: x.name, side: lenWords(x.secs), line: x.line, on: x.id === cur.id, disabled: x.off}))]),
       id => { store.set('breathe.pick', {day: today(), id}); go('breathe'); }, 'med-list')}}, cur.name, h('span', {class: 'vcaret', 'aria-hidden': 'true'}, '▾'));
-  const path = h('div', {class: 'med-dots', id: 'med-dots', 'aria-label': `stage ${cur.stage} of ${STAGES.length}`},
-    STAGES.map(p => h('i', {'data-id': p.id, class: stageDays(p) >= OPEN_AFTER ? 'done' : p.id === cur.id ? 'here' : p.stage <= far ? 'open' : ''})));
-  const sits = MED.filter(p => !p.stage).map(p => h('button', {class: 'chip', 'data-id': p.id, on: {click: () => go('breathe', 'session:' + p.id)}}, p.name, h('small', {}, ` ${Math.floor(p.total / 60)}`)));
-  const breaths = [...D.breath.filter(b => b.calm), ...D.breath.filter(b => !b.calm)].map(b => h('button', {class: 'chip', 'data-id': b.id, on: {click: () => go('breathe', 'br:' + b.id)}}, b.name));
-  v.append(h('section', {class: 'vhome med-home', 'data-id': cur.id},
-    h('button', {class: 'vring-go solo', id: 'med-begin', 'aria-label': `Begin ${cur.name}`, on: {click: () => go('breathe', 'session:' + cur.id)}}, ring.el),
-    title, h('div', {class: 'vmin', id: 'med-min'}, planMins(cur)), path,
-    h('div', {class: 'row vpills'}, h('button', {class: 'btn ghost small', id: 'med-hf', on: {click: () => go('breathe', 'handsfree:' + cur.id)}}, h('span', {html: ICON.headphones}), 'Hands-free')),
-    h('div', {class: 'chips med-chips', id: 'med-sits'}, sits), h('div', {class: 'chips med-chips', id: 'med-breaths'}, breaths)));
+  // the chant's path: four dots, shown while a chant is on the ring
+  const path = cur.kind === 'chant' ? h('div', {class: 'med-dots', id: 'med-dots', 'aria-label': `stage ${cur.plan.stage} of ${STAGES.length}`},
+    STAGES.map(p => h('i', {'data-id': p.id, class: stageDays(p) >= OPEN_AFTER ? 'done' : p.id === cur.id ? 'here' : p.stage <= far ? 'open' : ''}))) : null;
+  v.append(h('section', {class: 'vhome med-home', 'data-id': cur.id, 'data-kind': cur.kind},
+    h('button', {class: 'vring-go solo', id: 'med-begin', 'aria-label': `Begin ${cur.name}`, on: {click: begin}}, ring.el),
+    title, h('div', {class: 'vmin', id: 'med-min'}, lenWords(cur.secs)), path));
+  if (session) handsfree(() => go('breathe', 'handsfree:' + cur.id));
 }
 
 // one breath on the ring, with its How-to card
