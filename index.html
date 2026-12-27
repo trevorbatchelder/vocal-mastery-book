@@ -6397,7 +6397,7 @@ function quizView(v, ch, idx) {
     if (Q.tap) opts.replaceChildren(qNeck(Q.tap, (s, f) => pick({s, f}, Q)));
     else opts.replaceChildren(...Q.opts.map(o => h('button', {class: 'btn', style: 'font-size:16px;min-height:52px;padding:8px 18px;white-space:normal;max-width:320px', on: {click: () => pick(o, Q)}}, String(o))));
     hintRow.replaceChildren(); hintShown = false; bookBtn.style.visibility = '';
-    atbDur = (Q.tap || Q.listen || Q.pic) ? 26000 : 18000;   // the quick-cast window: long enough to read and think, not a race (it was 9 s and 14 s) atbT0 = performance.now(); refShow(Q);
+    atbDur = (Q.tap || Q.listen || Q.pic) ? 26000 : 18000; atbT0 = performance.now(); refShow(Q);   // the quick-cast window: long enough to read and think, not a race (it was 9 s and 14 s)
     const bar = atb.querySelector('i'); atb.classList.remove('spent', 'used', 'gone'); atb.classList.toggle('gone', !!Q.bonus);
     bar.getAnimations().forEach(a => a.cancel());
     if (!REDUCED.matches) bar.animate([{transform: 'scaleX(1)'}, {transform: 'scaleX(0)'}], {duration: atbDur, easing: 'linear', fill: 'forwards'}).finished.then(() => { if (!answered) atb.classList.add('spent'); }, () => {});
