@@ -1,7 +1,7 @@
 // Offline after the first visit, but always prefer the freshest copy when online.
 // The cache name is versioned per build (the publish step replaces the version), so every publish makes a
 // new worker that takes over immediately and drops the old cache — updates land on the next reload.
-const C = 'kindred-root-20261227083432';
+const C = 'kindred-root-20261227083933';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 // KOA-SESSION PORT: recorded guitar. The samples never change within a set, so they keep their own cache across builds
 const SAMPLES = 'guitar-samples-v1';
