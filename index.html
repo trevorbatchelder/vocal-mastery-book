@@ -2640,8 +2640,8 @@ const D = {"scales":[{"name":"Major Pentatonic","group":"Start here","mood":"bri
 
 /*@core:profile*/
 /* Kindred: the voice. A voice has no strings, so the string-instrument parts of the core (Chords, Scales, Right Hand, the
-   game) are built but left off the tab bar; the tuning below only keeps them whole. Kindred's own pages (Voice, Breathe,
-   Together) are in pages.js. It plays Fretloom's nylon recordings for chords and its own sung tone for the guide. */
+   game) are built but left off the tab bar; the tuning below only keeps them whole. Kindred's own pages (Practice, Chant,
+   Harmony) are in pages.js. It plays Fretloom's nylon recordings for chords and its own sung tone for the guide. */
 const APP = {
   name: 'Kindred', id: 'kindred', instrument: 'voice', book: 'vocal-mastery', store: 'kd3.', theme: '#f6ecdc',
   tuning: [40, 45, 50, 55, 59, 64], names: ['E', 'A', 'D', 'G', 'B', 'e'], said: ['low E', 'A', 'D', 'G', 'B', 'high e'],
@@ -2649,7 +2649,7 @@ const APP = {
   samples: {dir: '../guitar-mastery-book/samples', sets: ['nylon'], borrow: false, electric: false, what: 'nylon strings'},
   range: [40, 86],
   chordModes: null,
-  tabs: ['voice', 'breathe', 'together', 'create', 'learn'], playing: ['voice', 'breathe', 'together'], home: 'voice', writes: 'melody',
+  tabs: ['practice', 'chant', 'harmony', 'create', 'learn'], playing: ['practice', 'chant', 'harmony'], home: 'practice', writes: 'melody',
   pima: {home: {i: 3, m: 4, a: 5}, thumb: 2, say: ''},
 };
 /*@end:profile*/
@@ -11720,7 +11720,7 @@ function rhFingerPad(v, {tools, title, mood, tab, groups, cur, open, S, P0, P, c
    Voice data is the first Kindred's (D.voice, read here as DV); the theory is the core's (D.scales, D.qualIv). */
 const DV = D.voice;
 // Learn's "practise it" links that lead into the game or to a page off the tab bar are dropped: there is no game here
-Object.assign(RENAMED, {warm: 'voice', today: 'voice', me: 'voice', songs: 'create'});   // the first Kindred's addresses
+Object.assign(RENAMED, {warm: 'practice', today: 'practice', me: 'practice', voice: 'practice', breathe: 'chant', together: 'harmony', songs: 'create'});   // the first Kindred's addresses
 for (const k of Object.keys(CONCEPT_GOTO)) { const g = CONCEPT_GOTO[k]; if (g[0] !== 'page' || !TABS.includes(g[1])) delete CONCEPT_GOTO[k]; }
 
 /* ---------------------------------------------------------------- music: names, solfège, intervals */
@@ -11963,7 +11963,7 @@ function breathRing(br, {onDone = () => {}, mins = 0} = {}) {
 
 /* ================================================================ VOICE: today's session, in your range */
 let KVS = null;   // the session running: {plan, i, left, paused, timer}
-PAGES.push({id: 'voice', name: 'Voice', acc: 'var(--teal)', draw(v) {
+PAGES.push({id: 'practice', name: 'Practice', acc: 'var(--teal)', draw(v) {
   const ui = state('voice', {plan: 'daily', step: 0, mic: false, view: 'session', bk: 'scale', bw: 'Major Scale'});
   const save = () => keep('voice', ui), plan = kvPlan(ui.plan), r = kvRange(), known = !!kvSingers()[0].range, vt = kvVoiceType(r);
   ui.step = Math.min(ui.step, plan.steps.length - 1);
@@ -11979,7 +11979,7 @@ PAGES.push({id: 'voice', name: 'Voice', acc: 'var(--teal)', draw(v) {
     id => { close(); kvSessStop(); ui.plan = id; ui.step = 0; ui.view = 'session'; save(); redraw(); }), {cls: 'kv-plan'});
   const rangeBtn = h('button', {class: 'kv-btn', type: 'button', on: {click: openTuner}}, known ? `${kvName(r[0])}–${kvName(r[1])} · ${vt ? vt.name : ''}` : 'Find your range');
   const micBtn = h('button', {class: 'kv-btn' + (ui.mic ? ' on' : ''), type: 'button', 'aria-pressed': ui.mic ? 'true' : 'false', on: {click: () => { ui.mic = !ui.mic; save(); kvStopRun(); redraw(); }}}, ui.mic ? '🎙 Listening' : '🎙 Listen to me');
-  const viewSeg = modeSeg('Voice', [['session', 'Today'], ['build', 'Build']], ui.view, x => { kvSessStop(); kvStopRun(); ui.view = x; save(); redraw(); });
+  const viewSeg = modeSeg('Practice', [['session', 'Today'], ['build', 'Build']], ui.view, x => { kvSessStop(); kvStopRun(); ui.view = x; save(); redraw(); });
   const head = h('div', {class: 'kv-head tools ddrow'}, viewSeg, ui.view === 'session' ? planDD : null, rangeBtn, micBtn);
 
   // the step on the stage
@@ -12046,17 +12046,65 @@ function kvSessStop() { if (!KVS) return; clearInterval(KVS.timer); kvStopRun();
 
 /* ================================================================ BREATHE: mantra, breath, sitting */
 let KVB = null;   // what Breathe runs now: {stop()}
+/* kirtan: call and response. The book (the leader) sings a line over the drone and a soft chord; you answer it, the
+   same line, in the space after. Round by round it quickens, as a kirtan does, then settles for the last time through.
+   The words are the traditional mantras; the tunes are simple ones of the book's own, in scale steps above the drone. */
+const KV_KIRTAN = [
+  {id: 'shiva', name: 'Om Namah Shivaya', lines: [
+    [['Om', 0, 2], ['Na', 2, 1], ['mah', 4, 1], ['Shi', 4, 1], ['va', 2, 1], ['ya', 0, 2]],
+    [['Om', 4, 2], ['Na', 5, 1], ['mah', 4, 1], ['Shi', 2, 1], ['va', 1, 1], ['ya', 0, 2]]]},
+  {id: 'hare', name: 'Hare Krishna', lines: [
+    [['Ha', 0, 1], ['re', 0, 1], ['Krish', 2, 1], ['na', 2, 1], ['Ha', 4, 1], ['re', 4, 1], ['Krish', 2, 1], ['na', 2, 1]],
+    [['Krish', 4, 1], ['na', 4, 1], ['Krish', 5, 1], ['na', 5, 1], ['Ha', 4, 1], ['re', 4, 1], ['Ha', 2, 1], ['re', 2, 1]],
+    [['Ha', 0, 1], ['re', 0, 1], ['Ra', 2, 1], ['ma', 2, 1], ['Ha', 4, 1], ['re', 4, 1], ['Ra', 2, 1], ['ma', 2, 1]],
+    [['Ra', 2, 1], ['ma', 2, 1], ['Ra', 1, 1], ['ma', 1, 1], ['Ha', 0, 1], ['re', -1, 1], ['Ha', 0, 1], ['re', 0, 1]]]},
+  {id: 'ram', name: 'Sri Ram Jai Ram', lines: [
+    [['Sri', 0, 1], ['Ram', 2, 1], ['Jai', 4, 1], ['Ram', 4, 1], ['Jai', 5, 1], ['Jai', 4, 1], ['Ram', 2, 2]],
+    [['Sri', 4, 1], ['Ram', 2, 1], ['Jai', 1, 1], ['Ram', 1, 1], ['Jai', 2, 1], ['Jai', 1, 1], ['Ram', 0, 2]]]},
+  {id: 'shanti', name: 'Om Shanti', lines: [
+    [['Om', 0, 2], ['Shan', 2, 1], ['ti', 4, 1], ['Shan', 4, 1], ['ti', 2, 1], ['Om', 0, 2]],
+    [['Om', 4, 2], ['Shan', 5, 1], ['ti', 4, 1], ['Shan', 2, 1], ['ti', 1, 1], ['Om', 0, 2]]]},
+];
 const KV_CHANT = DV.sessions.filter(s => /^chant/.test(s.id));
 function kvBreatheStop() { if (KVB) { KVB.stop(); KVB = null; } kvDroneStop(); }
-PAGES.push({id: 'breathe', name: 'Breathe', acc: 'var(--gold)', draw(v) {
-  const ui = state('breathe', {mode: 'mantra', chant: 'om', br: 'calm', sit: 'sit', mins: 5});
+PAGES.push({id: 'chant', name: 'Chant', acc: 'var(--gold)', draw(v) {
+  const ui = state('breathe', {mode: 'kirtan', kir: 'shiva', chant: 'om', br: 'calm', sit: 'sit', mins: 10});
   const save = () => keep('breathe', ui), going = !!KVB;
-  const seg = modeSeg('Breathe', [['mantra', 'Mantra'], ['breath', 'Breath'], ['sit', 'Sit']], ui.mode, x => { kvBreatheStop(); ui.mode = x; save(); redraw(); });
+  const seg = modeSeg('Chant', [['kirtan', 'Kirtan'], ['mantra', 'Mantra'], ['breath', 'Breath'], ['sit', 'Sit']], ui.mode, x => { kvBreatheStop(); ui.mode = x; save(); redraw(); });
   const minsDD = dropdown(`${ui.mins} min`, close => ddList([3, 5, 10, 15, 20].map(m => [m, `${m} minutes`]), ui.mins, m => { close(); ui.mins = +m; save(); redraw(); }));
   const main = h('div', {class: 'kv-main'}), rail = h('div', {class: 'kv-rail'});
   main.append(h('div', {class: 'kv-head tools ddrow'}, seg, ui.mode !== 'breath' ? minsDD : null));
   const daysOf = id => Object.values(kvDays()).filter(d => d.done.includes(id)).length;
-  if (ui.mode === 'mantra') {
+  if (ui.mode === 'kirtan') {
+    const K = KV_KIRTAN.find(k => k.id === ui.kir) || KV_KIRTAN[0], root = kvRange()[0] + 3;
+    const who = h('div', {class: 'kv-mid', style: 'font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px'}, 'Ready');
+    const words = h('div', {class: 'kv-big', style: 'font-size:38px'}, K.lines[0].map(x => x[0]).join(' '));
+    const clock = h('div', {class: 'kv-clock', style: 'text-align:center'}, kvClock(ui.mins * 60)), tempo = h('div', {class: 'kv-mid'}, '');
+    const ring = h('div', {html: `<svg class="kv-ring" viewBox="0 0 200 200" aria-hidden="true" style="width:min(240px,60vw)"><circle cx="100" cy="100" r="80" fill="none" stroke="var(--gold)" stroke-width="2" opacity=".5"/><circle cx="82" cy="100" r="42" fill="var(--gold)" opacity=".8"/><circle cx="118" cy="100" r="42" fill="var(--teal)" opacity=".7"/></svg>`});
+    main.append(h('h1', {class: 'kv-title'}, K.name), ring, who, words, tempo, clock);
+    const go = h('button', {class: 'kv-btn go big', type: 'button', on: {click: () => { if (KVB) { kvBreatheStop(); redraw(); return; }
+      kvDrone(root); const total = ui.mins * 60, t0 = Date.now(); let alive = true, round = 0;
+      const lineLen = L => L.reduce((a, x) => a + x[2], 0);
+      const runRound = () => { if (!alive) return; const el = (Date.now() - t0) / 1000, left = total - el;
+        if (left <= 0) { kvBreatheStop(); kvChime(); kvLog({done: 'kirtan:' + K.id, secs: total}); go.textContent = 'Begin'; who.textContent = 'Rest in the quiet'; words.textContent = ''; return; }
+        const last = left < 75, bpm = last ? 66 : Math.min(132, 66 + round * 8), b = 60 / bpm; tempo.textContent = `♩ ${bpm}${last ? ' · the last time, slow' : round ? ' · quickening' : ''}`;
+        const ctx = audio(); let t = ctx.currentTime + .15, ms = 0; const ui2 = [];
+        K.lines.forEach(L => { const len = lineLen(L) * b;
+          ui2.push([ms, 'Call', L]); kvChord([root - 12, root - 5, root + 4], t, .18);
+          let tt = t; L.forEach(([syl, st, bt]) => { singTone(root + KV_MAJ[((st % 7) + 7) % 7] + 12 * Math.floor(st / 7), tt, bt * b * .95, {gain: .24}); tt += bt * b; });
+          t += len; ms += len * 1000; ui2.push([ms, 'You answer', L]); kvChord([root - 12, root - 5, root + 4], t, .14); t += len + b; ms += (len + b) * 1000; });
+        ui2.forEach(([at, w, L]) => timers.push(setTimeout(() => { if (!alive) return; who.textContent = w; who.style.color = w === 'Call' ? 'var(--gold)' : 'var(--teal)'; words.textContent = L.map(x => x[0]).join(' '); }, at)));
+        timers.push(setTimeout(() => { round++; runRound(); }, ms));
+      };
+      const timers = [], tick = setInterval(() => { clock.textContent = kvClock(Math.max(0, Math.ceil(total - (Date.now() - t0) / 1000))); }, 250);
+      runRound(); KVB = {stop() { alive = false; timers.forEach(clearTimeout); clearInterval(tick); }}; go.textContent = '■ Stop'; }}}, going ? '■ Stop' : 'Begin');
+    main.append(h('div', {class: 'kv-row', style: 'justify-content:center'}, go));
+    rail.append(h('div', {class: 'kv-card'}, h('h3', {}, 'Kirtan'), h('div', {class: 'kv-list'}, KV_KIRTAN.map(k => h('button', {type: 'button', class: k.id === K.id ? 'on' : '', on: {click: () => { kvBreatheStop(); ui.kir = k.id; save(); redraw(); }}},
+      h('b', {}, k.name), h('small', {}, `${k.lines.length} line${k.lines.length > 1 ? 's' : ''}${daysOf('kirtan:' + k.id) ? ` · ${daysOf('kirtan:' + k.id)} day${daysOf('kirtan:' + k.id) > 1 ? 's' : ''}` : ''}`))))),
+      h('div', {class: 'kv-card kv-how'}, h('h3', {}, 'How'), h('p', {}, 'Kirtan is call and response. The book leads a line over the drone; you sing it back in the space after, the same words, the same tune. Let the answers get fuller as the rounds quicken.'),
+        h('p', {}, 'Don’t chase the words: let the sound carry you. When it slows for the last time, let it settle, and sit in the quiet after.'),
+        h('p', {class: 'muted'}, 'Sing it with others and everyone answers together.')));
+  } else if (ui.mode === 'mantra') {
     const ch = DV.chants.find(c => c.id === ui.chant) || DV.chants[0], root = kvRange()[0] + 3;
     const word = h('div', {class: 'kv-big'}, ch.syl[0]), sub = h('div', {class: 'kv-mid'}, `on ${kvName(root)}, over the drone`), clock = h('div', {class: 'kv-clock', style: 'text-align:center'}, kvClock(ui.mins * 60));
     const ring = h('div', {html: `<svg class="kv-ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="80" fill="none" stroke="var(--gold)" stroke-width="2" opacity=".5"/><circle cx="85" cy="100" r="42" fill="var(--gold)" opacity=".8"/><circle cx="115" cy="100" r="42" fill="var(--teal)" opacity=".7"/></svg>`});
@@ -12106,19 +12154,47 @@ PAGES.push({id: 'breathe', name: 'Breathe', acc: 'var(--gold)', draw(v) {
    that fits both ranges, and works the harmony out from the key and the chords: a third above or below (the scale says
    major or minor), a sixth below, or the nearest note of the chord over the tune. */
 const KV_PIECES = DV.pieces;
-const KV_HARM = [['above', 'A third above'], ['below', 'A third below'], ['sixth', 'A sixth below'], ['chord', 'Chord tones']];
+/* the styles of two-part harmony: [id, name, where you hear it, how the part is found] */
+const KV_HARM = [
+  ['above', 'Thirds above', 'country, folk and pop duets: the high part rides a third over the tune', 'counted two notes up the scale, so the key makes each third major or minor'],
+  ['below', 'Thirds below', 'the warm part under a lead singer, in soul, folk and pop', 'counted two notes down the scale'],
+  ['sixth', 'Sixths below', 'hymns, parlour songs and Mexican duets: sweet and roomy', 'counted five notes down the scale: a third above, dropped an octave'],
+  ['tenor', 'Tenor (chord, above)', 'bluegrass and gospel: the high tenor over the lead', 'the nearest note of the chord above the tune'],
+  ['bari', 'Baritone (chord, below)', 'the low part in bluegrass trios and barbershop', 'the nearest note of the chord below the tune'],
+  ['counter', 'Counter-line', 'choirs and classical duets: a second melody that moves against the first', 'a note of the chord, chosen to move the other way from the tune'],
+  ['octave', 'Octave & unison', 'the first harmony: the same tune, an octave apart', 'the tune itself, an octave away'],
+  ['organum', 'Fourths below (organum)', 'medieval chant: open, hollow and ancient', 'a perfect fourth under every note'],
+  ['fifths', 'Fifths below', 'open fifths of folk drones and early music', 'a perfect fifth under every note'],
+  ['drone', 'Drone', 'Indian music, kirtan, bagpipes: one note held under the tune', 'the home note held, coming back to the fifth when the tune sits on the home note'],
+];
+const KV_HARM_GROUPS = [['Parallel', ['above', 'below', 'sixth', 'octave']], ['From the chords', ['tenor', 'bari', 'counter']], ['Open & held', ['organum', 'fifths', 'drone']]];
+const kvHarm = id => KV_HARM.find(x => x[0] === id) || KV_HARM[0];
 function kvScaleOf(p) { return p.mode === 'minor' ? KV_MIN : KV_MAJ; }
 const kvStepSemi = (p, s) => { const sc = kvScaleOf(p); return sc[((s % 7) + 7) % 7] + 12 * Math.floor(s / 7); };
+const kvPc = m => ((m % 12) + 12) % 12;
 // the parts as semitones from the tonic: {tune: [semi|null], harm: [semi|null], beats, at, chordAt}
 function kvParts(p, kind) {
   let at = 0; const ch = []; let ca = 0; for (const c of p.chords) { ch.push({at: ca, len: c[1], semis: c[2], name: c[0]}); ca += c[1]; }
   const notes = p.notes.map(n => { const o = {s: n[0], beats: n[1], syl: n[2] || '', at}; at += n[1]; return o; });
+  let prevT = null, prevH = null;
   for (const n of notes) { if (n.s == null) { n.tune = n.harm = null; continue; } n.tune = kvStepSemi(p, n.s);
-    const c = ch.filter(c => c.at <= n.at + 1e-6).at(-1) || ch[0];
+    const c = ch.filter(c => c.at <= n.at + 1e-6).at(-1) || ch[0], pcs = c ? c.semis : [0, 4, 7];
+    const near = dir => { for (let d = 1; d <= 9; d++) { const m = n.tune + dir * d; if (pcs.includes(kvPc(m)) && d >= 3) return m; } return n.tune + dir * (kvPc(n.tune) === 0 ? 7 : 4); };
     if (kind === 'above') n.harm = kvStepSemi(p, n.s + 2);
     else if (kind === 'below') n.harm = kvStepSemi(p, n.s - 2);
     else if (kind === 'sixth') n.harm = kvStepSemi(p, n.s - 5);
-    else { const pcs = c ? c.semis : [0, 4, 7]; let best = null; for (let d = 1; d <= 9; d++) { const m = n.tune + d; if (pcs.includes(((m % 12) + 12) % 12) && (d >= 3 || pcs.length < 3)) { best = m; break; } } n.harm = best ?? kvStepSemi(p, n.s + 2); } }
+    else if (kind === 'tenor' || kind === 'chord') n.harm = near(1);
+    else if (kind === 'bari') n.harm = near(-1);
+    else if (kind === 'octave') n.harm = n.tune - 12;
+    else if (kind === 'organum') n.harm = n.tune - 5;
+    else if (kind === 'fifths') n.harm = n.tune - 7;
+    else if (kind === 'drone') n.harm = kvPc(n.tune) === 0 ? -5 : -12;
+    else { // counter-line: chord tones within a ninth either side, moving against the tune, by the smallest step
+      const cands = []; for (let d = -9; d <= 9; d++) { const m = n.tune + d; if (Math.abs(d) >= 3 && pcs.includes(kvPc(m))) cands.push(m); }
+      const up = prevT == null ? 0 : Math.sign(n.tune - prevT);
+      const score = m => (prevH == null ? Math.abs(m - (n.tune - 4)) : Math.abs(m - prevH) + (up && Math.sign(m - prevH) === up ? 6 : 0) + (m === prevH && up ? 1 : 0));
+      n.harm = cands.length ? cands.sort((a, b) => score(a) - score(b))[0] : n.tune - 3; }
+    prevT = n.tune; prevH = n.harm; }
   return {notes, chords: ch, len: at};
 }
 // the key and each part's octave: the tune in one singer's range, the harmony in the other's, the least spilling over
@@ -12134,7 +12210,7 @@ function kvFit(P, rA, rB, prefer) {
   return best;
 }
 let KVT = null;
-PAGES.push({id: 'together', name: 'Together', acc: 'var(--rust)', draw(v) {
+PAGES.push({id: 'harmony', name: 'Harmony', acc: 'var(--rust)', draw(v) {
   const ui = state('together', {piece: 'song-amazing-grace', harm: 'above', step: 'tune', phrase: 0, verse: 0, swap: false, key: null});
   const save = () => keep('together', ui), p = KV_PIECES.find(x => x.id === ui.piece) || KV_PIECES[0], P = kvParts(p, ui.harm);
   const S = kvSingers(), [A1, B1] = ui.swap ? [S[1], S[0]] : [S[0], S[1]], rA = A1.range || KV_DEFAULT, rB = B1.range || (A1.range ? [A1.range[0] + 5, A1.range[1] + 5] : [55, 74]);
@@ -12151,7 +12227,8 @@ PAGES.push({id: 'together', name: 'Together', acc: 'var(--rust)', draw(v) {
   // the head
   const shelf = dropdown(p.title, close => ddGroups([['Lines to learn on', KV_PIECES.filter(x => x.kind === 'line').map(x => [x.id, x.title])], ['Songs', KV_PIECES.filter(x => x.kind !== 'line').map(x => [x.id, x.title])]], p.id,
     id => { close(); kvTogStop(); Object.assign(ui, {piece: id, phrase: 0, verse: 0, key: null}); save(); redraw(); }), {cls: 'kv-plan'});
-  const harmDD = dropdown(KV_HARM.find(x => x[0] === ui.harm)[1], close => ddList(KV_HARM, ui.harm, x => { close(); kvTogStop(); ui.harm = x; save(); redraw(); }));
+  if (ui.harm === 'chord') ui.harm = 'tenor';
+  const harmDD = dropdown(kvHarm(ui.harm)[1], close => ddGroups(KV_HARM_GROUPS.map(([g, ids]) => [g, ids.map(id => [id, kvHarm(id)[1], kvHarm(id)[2]])]), ui.harm, x => { close(); kvTogStop(); ui.harm = x; save(); redraw(); }));
   const keyDD = dropdown(`Key ${keyName}`, close => ddList(SH.map((n, i) => [i, n + (p.mode === 'minor' ? ' minor' : ' major'), i === fit.k ? 'fits you both' : i === homePc ? 'as written' : '']), key,
     x => { close(); kvTogStop(); ui.key = +x === fit.k ? null : +x; save(); redraw(); }));
   const stepSeg = modeSeg('Step', [['tune', 'Tune'], ['harm', 'Harmony'], ['hold', 'Hold'], ['alone', 'Alone']], ui.step, x => { kvTogStop(); ui.step = x; save(); redraw(); });
@@ -12159,7 +12236,7 @@ PAGES.push({id: 'together', name: 'Together', acc: 'var(--rust)', draw(v) {
   const swapBtn = h('button', {class: 'kv-btn', type: 'button', on: {click: () => { kvTogStop(); ui.swap = !ui.swap; save(); redraw(); }}}, '⇅ Swap');
   const main = h('div', {class: 'kv-main'}, h('div', {class: 'kv-head tools ddrow'}, shelf, harmDD, keyDD), h('div', {class: 'kv-head'}, stepSeg, singersBtn, swapBtn));
   const STEP_SAY = {tune: `The book sings the tune; ${B1.name} listens to it.`, harm: `The book sings the harmony alone, for ${B1.name} to learn.`, hold: 'Both parts, softly: each of you holds your own.', alone: 'Chords only: the two of you sing.'};
-  main.append(h('h1', {class: 'kv-title'}, p.title), h('div', {class: 'kv-theory', html: `<b>${keyName}</b> · tune: ${A1.name} · harmony (${KV_HARM.find(x => x[0] === ui.harm)[1].toLowerCase()}): ${B1.name} · ${STEP_SAY[ui.step]}`}));
+  main.append(h('h1', {class: 'kv-title'}, p.title), h('div', {class: 'kv-theory', html: `<b>${keyName}</b> · tune: ${A1.name} · harmony (${kvHarm(ui.harm)[1].toLowerCase()}): ${B1.name} · ${STEP_SAY[ui.step]}`}));
 
   // the picture: both parts on a pitch grid, the words under, the chords over
   const pic = h('div', {class: 'kv-card', style: 'overflow-x:auto;padding:8px'});
@@ -12190,11 +12267,11 @@ PAGES.push({id: 'together', name: 'Together', acc: 'var(--rust)', draw(v) {
   // the rail: how harmony works here
   const ivWord = (() => { const ds = P.notes.filter(n => n.tune != null && n.harm != null).map(n => n.harm - n.tune); const c = {}; ds.forEach(d => c[d] = (c[d] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([d]) => KV_IV[Math.abs(+d) % 20] + (+d < 0 ? ' below' : ' above')).join(', '); })();
   const rail = h('div', {class: 'kv-rail'},
-    h('div', {class: 'kv-card kv-how'}, h('h3', {}, 'The harmony'), h('p', {}, `Mostly a ${ivWord}. ${ui.harm === 'chord' ? 'Each note is the nearest note of the chord above the tune, so it always sits in the chord.' : 'Each note is counted up or down the scale of the key, so some intervals are major and some minor: the key decides.'}`),
+    h('div', {class: 'kv-card kv-how'}, h('h3', {}, kvHarm(ui.harm)[1]), h('p', {}, kvHarm(ui.harm)[2][0].toUpperCase() + kvHarm(ui.harm)[2].slice(1) + '.'), h('p', {}, `Each note is ${kvHarm(ui.harm)[3]}. Here that makes mostly a ${ivWord}.`),
       h('p', {}, 'Learn it in order: Tune, then Harmony alone, then Hold (both, softly), then Alone with only the chords. Loop one phrase until it sits.')),
     h('div', {class: 'kv-card'}, h('h3', {}, 'Ranges'), h('p', {style: 'margin:0;line-height:1.5'}, `${A1.name}: ${A1.range ? kvName(A1.range[0]) + '–' + kvName(A1.range[1]) : 'not found yet'}`, h('br'), `${B1.name}: ${B1.range ? kvName(B1.range[0]) + '–' + kvName(B1.range[1]) : 'not found yet'}`),
       h('button', {class: 'kv-btn', type: 'button', style: 'margin-top:8px', on: {click: kvSingersSheet}}, 'Singers & ranges')),
-    p.source ? h('div', {class: 'kv-card'}, h('h3', {}, 'Source'), h('p', {class: 'muted', style: 'margin:0;font-size:13px'}, p.source)) : null);
+    p.source ? h('div', {class: 'kv-card'}, h('h3', {}, 'Source'), h('p', {class: 'muted', style: 'margin:0;font-size:13px;overflow-wrap:anywhere'}, p.source)) : null);
   v.append(h('div', {class: 'kv'}, main, rail));
 }});
 function kvFitKey(P, rA, rB, k) {   // the octaves for a key you chose

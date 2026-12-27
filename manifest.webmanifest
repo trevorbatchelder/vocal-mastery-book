@@ -4,7 +4,7 @@
  "id": ".",
  "start_url": ".",
  "lang": "en",
- "description": "Kindred — a daily practice for the voice: exercises built from music theory and set in your own range, with the microphone following you; mantra, breath and stillness; harmony for two; and sung ideas written down as melody and chords.",
+ "description": "Kindred — the voice: solo practice built on music theory and set in your range (Practice); kirtan, mantra, breath and stillness (Chant); singing together in every style of harmony (Harmony); new songs written down as you sing them (Create); and Learn.",
  "display": "standalone",
  "orientation": "any",
  "categories": [
@@ -27,16 +27,16 @@
  ],
  "shortcuts": [
   {
-   "name": "Voice",
-   "url": "./#voice"
+   "name": "Practice",
+   "url": "./#practice"
   },
   {
-   "name": "Breathe",
-   "url": "./#breathe"
+   "name": "Chant",
+   "url": "./#chant"
   },
   {
-   "name": "Together",
-   "url": "./#together"
+   "name": "Harmony",
+   "url": "./#harmony"
   },
   {
    "name": "Create",
