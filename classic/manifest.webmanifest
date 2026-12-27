@@ -1,0 +1,29 @@
+{
+ "name": "Kindred Classic",
+ "short_name": "Kindred 1",
+ "id": ".",
+ "start_url": ".",
+ "lang": "en",
+ "description": "A daily practice for the voice: the exercises set in your own range, the morning chant and breath, a song for two, and memos kept as songs.",
+ "display": "standalone",
+ "orientation": "any",
+ "categories": [
+  "education",
+  "music"
+ ],
+ "background_color": "#fbf1e1",
+ "theme_color": "#fbf1e1",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "shortcuts": []
+}

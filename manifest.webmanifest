@@ -4,15 +4,15 @@
  "id": ".",
  "start_url": ".",
  "lang": "en",
- "description": "A daily practice for the voice: the exercises set in your own range, the morning chant and breath, a song for two, and memos kept as songs.",
+ "description": "Kindred — a daily practice for the voice: exercises built from music theory and set in your own range, with the microphone following you; mantra, breath and stillness; harmony for two; and sung ideas written down as melody and chords.",
  "display": "standalone",
  "orientation": "any",
  "categories": [
   "education",
   "music"
  ],
- "background_color": "#fbf1e1",
- "theme_color": "#fbf1e1",
+ "background_color": "#f6ecdc",
+ "theme_color": "#f6ecdc",
  "icons": [
   {
    "src": "icon-192.png",
@@ -28,7 +28,7 @@
  "shortcuts": [
   {
    "name": "Voice",
-   "url": "./#warm"
+   "url": "./#voice"
   },
   {
    "name": "Breathe",
@@ -40,7 +40,7 @@
   },
   {
    "name": "Create",
-   "url": "./#songs"
+   "url": "./#create"
   }
  ]
 }
